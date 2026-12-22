@@ -369,9 +369,14 @@ canvas.addEventListener('click', () => { if (state === 'playing' && !reading && 
 // ---------- input ----------
 const PREVENT = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'ShiftLeft', 'ControlLeft'];
 window.addEventListener('keydown', (e) => {
+  if (settingsPanel.isOpen) {
+    // Leave Tab/Space/arrow keys to the focused form control; only Escape is
+    // handled by the game while the panel is open.
+    if (e.code === 'Escape' && !e.repeat) { e.preventDefault(); settingsPanel.close(); }
+    return;
+  }
   if (PREVENT.includes(e.code)) e.preventDefault();
   if (e.repeat) return;
-  if (settingsPanel.isOpen) { if (e.code === 'Escape') settingsPanel.close(); return; }
   if (state === 'playing' && reading) {
     if (e.code === 'KeyE' || e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') closeNote();
     return;

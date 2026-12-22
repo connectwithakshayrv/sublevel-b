@@ -150,6 +150,36 @@ export default async function run({ t, browser, url }) {
   t.ok('panel syncs persisted values on open', synced.master === '40' && synced.diff === 'nightmare' && synced.reduced === true && synced.speed === true, JSON.stringify(synced));
   await page.evaluate(() => window.__game.settingsPanel.close());
 
+  // ---- keyboard operation inside the open panel ----
+  await page.click('#btn-settings-title');
+  await settle(page, 150);
+  await page.locator('#set-master').focus();
+  await page.keyboard.press('Home');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+  await settle(page, 100);
+  const kbSlider = await page.evaluate(() => ({
+    value: document.getElementById('set-master').value,
+    label: document.getElementById('val-master').textContent,
+    setting: window.__game.settings.master,
+    active: document.activeElement.id,
+  }));
+  t.ok('arrow keys adjust the focused range slider while settings is open',
+    kbSlider.value === '5' && kbSlider.label === '5%' && Math.abs(kbSlider.setting - 0.05) < 1e-6 && kbSlider.active === 'set-master',
+    JSON.stringify(kbSlider));
+  await page.locator('#set-subtitles').focus();
+  const subBeforeKey = await page.evaluate(() => ({ checked: document.getElementById('set-subtitles').checked, setting: window.__game.settings.subtitles }));
+  await page.keyboard.press('Space');
+  await settle(page, 100);
+  const subAfterKey = await page.evaluate(() => ({ checked: document.getElementById('set-subtitles').checked, setting: window.__game.settings.subtitles }));
+  t.ok('Space toggles the focused checkbox while settings is open',
+    subAfterKey.checked === !subBeforeKey.checked && subAfterKey.setting === !subBeforeKey.setting,
+    JSON.stringify({ before: subBeforeKey, after: subAfterKey }));
+  await page.locator('#set-master').focus();
+  await page.keyboard.press('Tab');
+  await settle(page, 100);
+  const tabTarget = await page.evaluate(() => document.activeElement.id);
+  t.eq('Tab moves focus between settings controls', tabTarget, 'set-ambience');
+
   t.eq('no console/page errors during settings suite', errors.length, 0);
   if (errors.length) t.note(errors.join(' | '));
   await context.close();
