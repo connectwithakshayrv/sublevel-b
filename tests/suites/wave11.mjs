@@ -323,7 +323,7 @@ export default async function run({ t, browser, url }) {
   t.ok('win challenge line carries the public challenge link', win0.href === win0.rep.challengeUrl && win0.rep.challengeUrl.includes('challenge=1'), win0.href);
   t.ok('win narrative before twist is the normal escape line', win0.rep.narrative === 'The breaker held. The elevator doors closed behind you.', win0.rep.narrative);
 
-  await page.waitForFunction(() => window.__game.snap().winTwisted === true, null, { timeout: 30000, polling: 100 });
+  await page.waitForFunction(() => window.__game.snap().winTwisted === true, null, { timeout: 120000, polling: 100 });
   await settle(page, 120);
   const twist = await page.evaluate(() => ({ rep: window.__game.report, sub: document.getElementById('winSub').innerText, shareText: window.__game.report.shareText }));
   t.ok('ending twist refreshes the report narrative', twist.rep.narrative.includes('It followed you out') && twist.sub.includes('followed you out') && twist.shareText.includes('It followed you out'), twist.rep.narrative);

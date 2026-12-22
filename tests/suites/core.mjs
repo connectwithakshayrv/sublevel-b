@@ -114,7 +114,7 @@ export default async function run({ t, browser, url }) {
   t.ok('win screen shows after elevator transition', true);
   t.ok('win card lists 5/5 fuses', (await page.locator('#winStats').innerText()).includes('5 / 5'));
   t.ok('ending twist has not fired before 5.5 s', (await snap(page)).winTwisted === false);
-  await page.waitForFunction(() => window.__game.snap().winTwisted === true, null, { timeout: 30000, polling: 100 });
+  await page.waitForFunction(() => window.__game.snap().winTwisted === true, null, { timeout: 120000, polling: 100 });
   t.ok('ending twist fires after 5.5 s of cinematic', (await page.locator('#winSub').innerText()).includes('followed you out'));
   const rec = await page.evaluate(() => window.__game.records);
   t.ok('escape recorded with fastest time', rec.escapes >= 1 && typeof rec.fastest === 'number' && rec.fastest > 0, JSON.stringify({ escapes: rec.escapes, fastest: rec.fastest }));

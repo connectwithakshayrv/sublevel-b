@@ -10,6 +10,16 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = process.env.CHROMIUM_PATH || '';
 
+// Track browser contexts opened by suites so the runner can close stragglers
+// after a suite fails; an orphaned WebGL page on a software-rendered runner
+// otherwise starves every following suite.
+const openContexts = new Set();
+export async function closeOpenContexts() {
+  const ctxs = [...openContexts];
+  openContexts.clear();
+  for (const c of ctxs) { try { await c.close(); } catch { /* already closed */ } }
+}
+
 export async function startServer(port) {
   const srv = spawn('node', ['server.mjs'], { cwd: ROOT, env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
   // server.mjs binds 127.0.0.1; use the same literal address so the harness is
@@ -63,6 +73,8 @@ export async function routeDevBundle(page) {
 
 export async function openApp(browser, url, { w = 960, h = 540, storage = null, trackTimers = false, dev = true, waitForGame = dev } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h } });
+  openContexts.add(context);
+  context.on('close', () => openContexts.delete(context));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + (e.stack || e.message)));

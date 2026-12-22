@@ -1,6 +1,6 @@
 // Test runner: executes every suite against the built bundle and prints exact
 // pass/fail counts. Usage: node tests/run.mjs [suite ...]
-import { Checker, startServer, launchBrowser } from './harness.mjs';
+import { Checker, startServer, launchBrowser, closeOpenContexts } from './harness.mjs';
 
 const ALL = [
   ['director-unit', './suites/director_unit.mjs'],
@@ -31,10 +31,12 @@ try {
     } catch (e) {
       t.ok(`${name} suite completed without throwing`, false, (e && e.stack ? e.stack.split('\n').slice(0, 4).join(' ') : String(e)));
     }
+    await closeOpenContexts();
     const b = t.bySuite[name];
     console.log(`  ${name}: ${b.passed} passed, ${b.failed} failed (${((Date.now() - s0) / 1000).toFixed(1)}s)`);
   }
 } finally {
+  await closeOpenContexts();
   await browser.close().catch(() => {});
   srv.kill();
 }
