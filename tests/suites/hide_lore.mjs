@@ -52,7 +52,7 @@ export default async function run({ t, browser, url }) {
 
   // exit locker
   await page.keyboard.press('KeyE');
-  await settle(page, 300);
+  await page.waitForFunction(() => window.__game.snap().hidden === false, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const out = await snap(page);
   t.ok('E leaves the locker', out.hidden === false);
   t.ok('flashlight returns after leaving', out.lightOn === true);
@@ -63,9 +63,9 @@ export default async function run({ t, browser, url }) {
   await page.evaluate(() => { const g = window.__game; g.collectFuse(1); });
   await settle(page, 200);
   await page.evaluate(() => { const g = window.__game; const sp = g.hideSpots[2]; g.setPos(sp.ax, sp.az); g.look(sp.baseYaw, 0); });
-  await settle(page, 300);
+  await waitPrompt(page, 'HIDE IN LOCKER');
   await page.keyboard.press('KeyE');
-  await settle(page, 250);
+  await page.waitForFunction(() => window.__game.snap().hidden === true, null, { timeout: 10000, polling: 60 }).catch(() => {});
   t.ok('second hide entry works with active creature', (await snap(page)).hidden === true);
   const staged = await page.evaluate(() => {
     const g = window.__game, sp = g.hideSpots[2], e = g.entity;
@@ -130,7 +130,7 @@ export default async function run({ t, browser, url }) {
   await page.waitForFunction(() => /READ NOTE/.test(document.getElementById('prompt').textContent || ''), null, { timeout: 15000, polling: 60 }).catch(() => {});
   t.ok('note prompt appears near note 1', (await page.locator('#prompt').innerText()).includes('READ NOTE'));
   await page.keyboard.press('KeyE');
-  await settle(page, 300);
+  await page.waitForFunction(() => window.__game.snap().reading === true, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const read1 = await snap(page);
   const noteDom = await page.evaluate(() => ({
     panel: !document.getElementById('notePanel').classList.contains('hidden'),
@@ -147,7 +147,7 @@ export default async function run({ t, browser, url }) {
   const tB = (await snap(page)).t;
   t.ok('simulation pauses while reading a note', tA === tB);
   await page.keyboard.press('KeyE');
-  await settle(page, 200);
+  await page.waitForFunction(() => window.__game.snap().reading === false, null, { timeout: 10000, polling: 60 }).catch(() => {});
   t.ok('E closes the note reader', (await snap(page)).reading === false);
   t.ok('read note cannot be collected twice', await page.evaluate(() => !window.__game.world.interactables.notes[0].grp.visible));
 
@@ -169,7 +169,7 @@ export default async function run({ t, browser, url }) {
   t.ok('light recovers the echo', sig.reading === true && sig.sigils === 1);
   t.ok('echo panel shows its name and lore', (await page.locator('#noteTitle').innerText()).includes('ECHO') && (await page.locator('#noteBody').innerText()).length > 60);
   await page.keyboard.press('KeyE');
-  await settle(page, 200);
+  await page.waitForFunction(() => window.__game.snap().reading === false, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const lore2 = await page.evaluate(() => JSON.parse(localStorage.getItem('sublevelb.lore.v1') || '{}'));
   t.ok('echo archived in lore localStorage', Array.isArray(lore2.sigils) && lore2.sigils.includes(1));
 

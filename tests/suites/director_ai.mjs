@@ -1,6 +1,6 @@
 // Live integration suite for the Horror Director, entity AI, audio engine and
 // timer hygiene. Everything here runs against the built bundle in Chromium.
-import { openApp, startPlaying, snap, simWait, settle, restartRun, finiteSnapshot } from '../harness.mjs';
+import { openApp, startPlaying, snap, simWait, settle, restartRun, finiteSnapshot, waitPrompt } from '../harness.mjs';
 
 export default async function run({ t, browser, url }) {
   const { context, page, errors } = await openApp(browser, url, { w: 800, h: 450, trackTimers: true });
@@ -145,9 +145,9 @@ export default async function run({ t, browser, url }) {
 
   // hidden → lockerRattle
   await page.evaluate(() => { const g = window.__game; const s = g.hideSpots[0]; g.setPos(s.ax, s.az); g.look(s.baseYaw, 0); });
-  await settle(page, 300);
+  await waitPrompt(page, 'HIDE IN LOCKER');
   await page.keyboard.press('KeyE');
-  await settle(page, 300);
+  await page.waitForFunction(() => window.__game.snap().hidden === true, null, { timeout: 10000, polling: 60 }).catch(() => {});
   t.ok('player hidden for lockerRattle', (await snap(page)).hidden === true);
   const rattle = await page.evaluate(async () => {
     const g = window.__game;
@@ -160,7 +160,7 @@ export default async function run({ t, browser, url }) {
   t.ok('lockerRattle event runs while hidden', rattle.last === 'lockerRattle' && rattle.state === 'playing', JSON.stringify(rattle));
   t.ok('locker rattle subtitle references the locker', /locker|bedframe/i.test(rattle.sub), rattle.sub);
   await page.keyboard.press('KeyE');
-  await settle(page, 250);
+  await page.waitForFunction(() => window.__game.snap().hidden === false, null, { timeout: 10000, polling: 60 }).catch(() => {});
 
   // ---------- apparition gating + major quiet window ----------
   await restartRun(page);
@@ -302,7 +302,10 @@ export default async function run({ t, browser, url }) {
 
   // ---------- audio engine ----------
   await restartRun(page);
-  await settle(page, 250);
+  await page.waitForFunction(() => {
+    const d = window.__game.audio.debug();
+    return d.ready && d.busAmb > 0 && d.busSfx > 0 && d.busEnt > 0;
+  }, null, { timeout: 15000, polling: 80 }).catch(() => {});
   const a0 = await page.evaluate(() => window.__game.audio.debug());
   t.ok('audio context ready, buses live and working', a0.ready && a0.busAmb > 0 && a0.busSfx > 0 && a0.busEnt > 0, JSON.stringify(a0));
   const mix = await page.evaluate(async () => {
@@ -367,7 +370,10 @@ export default async function run({ t, browser, url }) {
   t.ok('creature loop fades out when stopped', loop.stopped < 0.08, `vol=${loop.stopped.toFixed(2)}`);
   await page.evaluate(() => window.__game.resume());
   await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 });
-  await settle(page, 250);
+  await page.waitForFunction(() => {
+    const g = window.__game, l = g.audio.listener, p = g.player;
+    return !!l && Math.hypot(l.x - p.x, l.z - p.z) < 0.01;
+  }, null, { timeout: 15000, polling: 60 }).catch(() => {});
   const listener = await page.evaluate(() => ({ l: window.__game.audio.listener, p: { x: window.__game.player.x, z: window.__game.player.z } }));
   t.ok('audio listener follows the player each frame', Math.hypot(listener.l.x - listener.p.x, listener.l.z - listener.p.z) < 0.01);
 

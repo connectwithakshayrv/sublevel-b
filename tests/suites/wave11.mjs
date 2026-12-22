@@ -4,7 +4,7 @@
 // movement, repeated restarts, resize, context-loss handling, reduced flashing.
 import fs from 'node:fs';
 import * as share from '../../src/share.js';
-import { openApp, startPlaying, snap, settle, restartRun, simWait } from '../harness.mjs';
+import { openApp, startPlaying, snap, settle, restartRun, simWait, waitFrames } from '../harness.mjs';
 
 function pngSize(buf) {
   const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -137,12 +137,12 @@ export default async function run({ t, browser, url }) {
   await placeNear(2.6);
   await page.waitForFunction(() => window.__game.stats.encounters >= 1, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const enc1 = await page.evaluate(() => window.__game.stats.encounters);
-  await placeNear(2.6); await waitDist(2.0, 3.2); await settle(page, 240);
+  await placeNear(2.6); await waitDist(2.0, 3.2); await waitFrames(page, 3);
   const encStill = await page.evaluate(() => window.__game.stats.encounters);
-  await placeNear(6.0); await waitDist(5.4, 6.6); await settle(page, 200);
-  await placeNear(2.6); await waitDist(2.0, 3.2); await settle(page, 240);
+  await placeNear(6.0); await waitDist(5.4, 6.6); await waitFrames(page, 3);
+  await placeNear(2.6); await waitDist(2.0, 3.2); await waitFrames(page, 3);
   const encMid = await page.evaluate(() => window.__game.stats.encounters);
-  await placeNear(9.5); await waitDist(8.6, 10.4); await settle(page, 200);
+  await placeNear(9.5); await waitDist(8.6, 10.4); await waitFrames(page, 3);
   const encFar = await page.evaluate(() => window.__game.stats.encounters);
   await placeNear(2.6);
   await page.waitForFunction(() => window.__game.stats.encounters >= 2, null, { timeout: 10000, polling: 60 }).catch(() => {});
@@ -324,7 +324,10 @@ export default async function run({ t, browser, url }) {
   t.ok('win narrative before twist is the normal escape line', win0.rep.narrative === 'The breaker held. The elevator doors closed behind you.', win0.rep.narrative);
 
   await page.waitForFunction(() => window.__game.snap().winTwisted === true, null, { timeout: 120000, polling: 100 });
-  await settle(page, 120);
+  await page.waitForFunction(() => {
+    const g = window.__game;
+    return g.report && /It followed you out/.test(g.report.narrative) && /followed you out/.test(document.getElementById('winSub').innerText);
+  }, null, { timeout: 15000, polling: 80 }).catch(() => {});
   const twist = await page.evaluate(() => ({ rep: window.__game.report, sub: document.getElementById('winSub').innerText, shareText: window.__game.report.shareText }));
   t.ok('ending twist refreshes the report narrative', twist.rep.narrative.includes('It followed you out') && twist.sub.includes('followed you out') && twist.shareText.includes('It followed you out'), twist.rep.narrative);
 
@@ -435,7 +438,7 @@ export default async function run({ t, browser, url }) {
   // =====================================================================
   await page.evaluate(() => window.__game.restart());
   await page.waitForFunction(() => { const g = window.__game; return g.state === 'playing' && g.snap().t < 0.6; }, null, { timeout: 10000, polling: 40 });
-  await settle(page, 150);
+  await waitFrames(page, 2);
   const navReset = await page.evaluate(() => {
     const g = window.__game, w = g.world, e = g.entity;
     let bad = 0;

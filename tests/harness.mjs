@@ -134,6 +134,16 @@ export async function simWait(page, seconds, timeout = 45000) {
 
 export async function settle(page, ms = 250) { await page.waitForTimeout(ms); }
 
+// Wait for N rendered animation frames so simulation updates that run once per
+// frame are guaranteed to have observed the staged state on slow CI renderers.
+export async function waitFrames(page, n = 2) {
+  await page.evaluate((count) => new Promise((resolve) => {
+    let seen = 0;
+    const tick = () => (++seen >= count ? resolve() : requestAnimationFrame(tick));
+    requestAnimationFrame(tick);
+  }), n);
+}
+
 // Wait until the HUD interaction prompt matches a string or RegExp. The prompt
 // is written by the simulation loop, so a fixed wall-clock delay is unreliable
 // on slow software-rendered CI runners where a single frame can take >300 ms.

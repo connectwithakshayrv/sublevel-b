@@ -101,9 +101,12 @@ export default async function run({ t, browser, url }) {
 
   // ---- win path + ending twist ----
   await page.evaluate(() => { const g = window.__game; for (let i = 1; i <= 5; i++) g.collectFuse(i); });
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => window.__game.snap().fuses === 5, null, { timeout: 10000, polling: 60 }).catch(() => {});
   await page.evaluate(() => window.__game.activatePower());
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => {
+    const s = window.__game.snap();
+    return s.power && s.entity.enraged && s.entity.active;
+  }, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const powered = await snap(page);
   t.ok('breaker activation sets power and enrages entity', powered.power && powered.entity.enraged && powered.entity.active);
   await page.evaluate(() => { const g = window.__game; const e = g.world.interactables.exit; g.setPos(e.x, e.z + 1.2); g.look(0, 0.05); });
