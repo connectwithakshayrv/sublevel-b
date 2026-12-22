@@ -50,6 +50,7 @@ changed by the CI-stabilisation commits.
 | `93c066de788d4f56719c27e023c053c4aa15d28ab882bb150009a7b63291e975` | Harden remaining frame-dependent test waits for slow CI runners |
 | `6605bb654f0b4d49a622965861d81ba7d36b98f6476ff0f13a1b9e38f488ff81` | Fix duplicate frame-wait helper in wave11 suite |
 | `496de7c7711fadb4c2baf48c16f829ef82308d9402ba6f82f58f1fe6f891e2bf` | Wait for locker camera height in hide test |
+| `8680db2400c017456840cffadb72631e4a71bfb0244cd0a7b2b614949b1fbfbb` | Document verified publication, deployment and CI results — **tag `v1.1.0`** |
 
 ---
 
@@ -115,6 +116,7 @@ workflow has `contents: read`, no secrets and **no deploy step**.
 | `50986858099` | `93c066de…` | failure | 7m25s | Test-only duplicate `waitFrames` binding in `wave11-release`; fixed immediately |
 | `50993139778` | `6605bb65…` | **success** | 8m27s | Full 418-check gate passed on Linux after the duplicate-helper fix |
 | `50994069071` | `496de7c7…` | **success** | 10m14s | Locker-camera frame wait; full 418-check gate passed on Linux |
+| `50995951780` | `8680db24…` | **success** | 6m47s | Documentation/publication update; full CI gate passed on the tagged release source |
 
 The early failures were caused by fixed wall-clock waits in tests on Linux runners rendering through
 SwiftShader at roughly 1.7–5.2 fps. The fixes are test-only: prompts, player movement, room discovery,
@@ -131,10 +133,24 @@ source. The deterministic public URLs are:
 - Release: `https://github.com/connectwithakshayrv/sublevel-b/releases/tag/v1.1.0`
 - ZIP asset: `https://github.com/connectwithakshayrv/sublevel-b/releases/download/v1.1.0/sublevel-b-1.1.0.zip`
 
-**Execution status:** the repository, production deployment and CI gate are verified. The annotated
-tag and GitHub Release are created immediately after this documentation commit from the same source
-tree; the exact release URL, tag SHA and downloaded-asset verification are appended here once the
-release operation has actually completed.
+**Execution status: COMPLETED on 2026-12-22.**
+
+| Field | Verified value |
+| --- | --- |
+| Annotated tag | `v1.1.0` |
+| Tag target commit | `8680db2400c017456840cffadb72631e4a71bfb0244cd0a7b2b614949b1fbfbb` |
+| Release title | `SUBLEVEL B v1.1.0 — First Public Release` |
+| Release URL | https://github.com/connectwithakshayrv/sublevel-b/releases/tag/v1.1.0 |
+| ZIP asset | https://github.com/connectwithakshayrv/sublevel-b/releases/download/v1.1.0/sublevel-b-1.1.0.zip |
+| Asset size | 1,706,616 bytes (58 files) |
+| Asset SHA-256 | `971cb3a2545de7657da5e918eddf3a7cb72d03a6dfb16f5d62c198a4c15ae9e4` |
+| GitHub asset digest | `sha256:971cb3a2545de7657da5e918eddf3a7cb72d03a6dfb16f5d62c198a4c15ae9e4` |
+| Download verification | The public asset was downloaded again; size, SHA-256 and `unzip -t` matched the local ZIP |
+| Local ZIP verification | `npm run package` → `unzip -t` clean; forbidden-entry scan 0 matches; clean extraction served by `server.mjs` with 200/404/400/CSP/bundle-hash checks passing |
+| Release-source CI | `50995951780` on `8680db24…` — **success**, 6m47s |
+
+No existing tag or release was present before creation, and no published release or asset was
+overwritten.
 
 Before creating anything, `git tag -l` and `gh release list` were checked; no existing `v1.1.0` tag or
 release was present. The release ZIP is rebuilt from the final source immediately before upload and is

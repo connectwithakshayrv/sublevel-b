@@ -8,8 +8,9 @@
 > granted for GitHub publication (G1) and the Vercel production deployment (G3). The public
 > repository is live at **https://github.com/connectwithakshayrv/sublevel-b**, the production demo is
 > live at **https://sublevel-b.vercel.app**, and the live site passed **72 / 72** post-deployment
-> browser/HTTP checks on 2026-12-22. The `v1.1.0` tag and GitHub Release are the final publication
-> step from this source; exact release execution is recorded in `GITHUB_PUBLISHING_REPORT.md`.
+> browser/HTTP checks on 2026-12-22. The `v1.1.0` annotated tag and GitHub Release were published
+> from commit `8680db2400c017456840cffadb72631e4a71bfb0244cd0a7b2b614949b1fbfbb`; exact release
+> execution and asset verification are recorded in `GITHUB_PUBLISHING_REPORT.md`.
 
 ---
 
@@ -41,7 +42,7 @@ repository or chat.
 
 - **Repository:** `connectwithakshayrv/sublevel-b`, Public, default branch `main`, MIT licence, description and topics set. Initial public commit: `565b87e8fd53699072ed2361573e6b2f06f6dcf68309936b58fe0614bc54a138`.
 - **Production URL:** **https://sublevel-b.vercel.app**; Vercel project `sublevel-b`, project ID `prj_6HX6duIKDiDvC63ks0QYU1ZFxYlW`, production branch `main`.
-- **Latest verified production deployment:** `dpl_2KuDdsFgM1jmQHtnmg2Nv5cGWzVT` (test-only source `6605bb6…`); initial runtime deployment for `2ecb741…` was `dpl_FQyuHSKY6ZfTadmnpcamLQZiwcQu`. Both were READY and aliased to production.
+- **Latest verified production deployment:** `dpl_EatXu82T4oBGadH3g16zha3cWqeQ` (docs-only source `8680db2…`); the initial runtime deployment for `2ecb741…` was `dpl_FQyuHSKY6ZfTadmnpcamLQZiwcQu`. All were READY and aliased to production, serving the same verified 3-file export.
 - **Entry/runtime:** `index.html` loads only `./dist/bundle.js` as an ES module, with inline CSS and an inline data-URI favicon; no inline scripts, no third-party URLs. The game is 100 % procedural.
 - **Source:** 12 modules under `src/` (`main`, `map`, `world`, `entity`, `ai/navigation`, `horror/HorrorDirector`, `audio`, `postfx`, `textures`, `face`, `settings`, `share`).
 - **Build architecture:** `npm run build` → minified production bundle; `npm run build:dev` → test bundle with hooks; `npm test` runs both builds then 8 suites; `npm run package` writes the deterministic release ZIP; `npm run build:vercel` builds and exports the validated static site.
@@ -109,7 +110,7 @@ GitHub (public source of truth)                         Vercel (public web layer
 
 | Gate | Action | Status |
 | --- | --- | --- |
-| **G1** | Rename the empty public repository and push the prepared source to `connectwithakshayrv/sublevel-b`; publish tag + GitHub Release `v1.1.0` with the verified ZIP | **APPROVED; repository push executed** — tag/release execution recorded in `GITHUB_PUBLISHING_REPORT.md` |
+| **G1** | Rename the empty public repository and push the prepared source to `connectwithakshayrv/sublevel-b`; publish tag + GitHub Release `v1.1.0` with the verified ZIP | **APPROVED AND EXECUTED** — repository live; `v1.1.0` tag and Release published with verified ZIP |
 | **G3** | Create/link Vercel project `sublevel-b` and perform the production deployment (Hobby, personal non-commercial portfolio use) | **APPROVED AND EXECUTED** — https://sublevel-b.vercel.app live and verified 72/72 |
 
 No operation beyond the approved scope was performed. No secrets were added and no plan was changed.

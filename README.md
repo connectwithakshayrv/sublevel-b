@@ -24,7 +24,7 @@ A procedural 3D psychological survival-horror game built from scratch with **Thr
 | --- | --- |
 | **Playable demo** | **Live — [https://sublevel-b.vercel.app](https://sublevel-b.vercel.app)** — production deployment verified on 2026-12-22: 72/72 live checks passed (HTTPS/security headers, desktop gameplay, challenge seed, creature/death/share flow and mobile layout). |
 | **Source repository** | **Public — [github.com/connectwithakshayrv/sublevel-b](https://github.com/connectwithakshayrv/sublevel-b)** — owner `connectwithakshayrv`, default branch `main`, MIT licence. |
-| **GitHub Release** | `v1.1.0` source is verified; public tag and release ZIP publication are recorded in [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md). |
+| **GitHub Release** | **Live — [v1.1.0 — First Public Release](https://github.com/connectwithakshayrv/sublevel-b/releases/tag/v1.1.0)** with the verified 1,706,616-byte ZIP (SHA-256 `971cb3a2…`). |
 | **CI** | **GitHub Actions is live** — `.github/workflows/ci.yml` runs the build, full 8-suite test gate and Vercel export validation on every push to `main`; CI history and the first green run are recorded in [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md). |
 | **Automated tests** | **418 / 418** checks passing across 8 suites (`npm test`, final publication source — 2026-12-22). |
 
@@ -298,9 +298,9 @@ The game requires WebGL 2, ES modules and Web Audio; desktop keyboard + mouse is
 | --- | --- |
 | Version | `1.1.0` (`package.json`, release candidate prepared 2026-12-21; publication build 2026-12-22) |
 | Production bundle | `dist/bundle.js` — 721,345 bytes (704.4 KiB minified), SHA-256 `47a8d81c90db92df1377a37f5dae7528e8c2224d76c6eec77c54b199369fbd89` |
-| Release ZIP | `dist/sublevel-b-1.1.0.zip` — deterministic STORED zip, 58 files, ~1.6 MB, built by `npm run package` (zip SHA-256 is printed by the package command and attached to the GitHub Release) |
+| Release ZIP | `dist/sublevel-b-1.1.0.zip` — deterministic STORED zip, 58 files, 1,706,616 bytes (1.63 MB), SHA-256 `971cb3a2545de7657da5e918eddf3a7cb72d03a6dfb16f5d62c198a4c15ae9e4`; built by `npm run package` and verified with `unzip -t`, a forbidden-path scan and a clean-extraction smoke test |
 | ZIP contents | runtime (`index.html`, `deploy-config.json`, `dist/bundle.js`, `server.mjs`), source, scripts, tests (code only), docs, `package.json`, `package-lock.json`, `README.md`, `LICENSE`. Excludes `node_modules`, dev bundles/maps, test shots, measurement JSON, legacy probes, repo-only metadata and portfolio screenshots. |
-| GitHub Release | `v1.1.0` is the first public release source; tag, release notes and verified downloadable ZIP publication are recorded in [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md). |
+| GitHub Release | **Live** — [`v1.1.0 — First Public Release`](https://github.com/connectwithakshayrv/sublevel-b/releases/tag/v1.1.0), tagged from commit `8680db2400c017456840cffadb72631e4a71bfb0244cd0a7b2b614949b1fbfbb`; [download the verified ZIP](https://github.com/connectwithakshayrv/sublevel-b/releases/download/v1.1.0/sublevel-b-1.1.0.zip) |
 | Documentation | [`docs/WAVE_11_RELEASE_READINESS.md`](docs/WAVE_11_RELEASE_READINESS.md) · [`docs/WAVE_11_SECURITY_AND_RELEASE_AUDIT.md`](docs/WAVE_11_SECURITY_AND_RELEASE_AUDIT.md) · [`docs/WAVE_11_CHANGELOG.md`](docs/WAVE_11_CHANGELOG.md) · [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md) · [`docs/VERCEL_DEPLOYMENT_REPORT.md`](docs/VERCEL_DEPLOYMENT_REPORT.md) · [`docs/PRODUCTION_HOSTING_GUIDE.md`](docs/PRODUCTION_HOSTING_GUIDE.md) |
 
 ### Deploying your own copy

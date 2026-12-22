@@ -66,9 +66,10 @@ tags or releases before publication.
 3. Repository description and topics were set with `gh repo edit`; the resulting topics are
    `game-development`, `horror-game`, `indie-game`, `javascript`, `playwright`,
    `procedural-generation`, `survival-horror`, `threejs`, `web-audio-api`, `webgl`.
-4. The `v1.1.0` annotated tag and GitHub Release are the final publication step from the verified
-   source with the freshly rebuilt `dist/sublevel-b-1.1.0.zip`. Existing tags/releases are checked
-   first; none are overwritten. Execution details are recorded in `GITHUB_PUBLISHING_REPORT.md`.
+4. The `v1.1.0` annotated tag and GitHub Release were created from the verified source
+   (`8680db2400c017456840cffadb72631e4a71bfb0244cd0a7b2b614949b1fbfbb`) with the freshly rebuilt
+   `dist/sublevel-b-1.1.0.zip`. Existing tags/releases were checked first; none were overwritten.
+   Execution details and downloaded-asset verification are recorded in `GITHUB_PUBLISHING_REPORT.md`.
 
 For a future version, repeat the same pattern with a new tag/version. Never force-push published
 history or replace an existing release asset.

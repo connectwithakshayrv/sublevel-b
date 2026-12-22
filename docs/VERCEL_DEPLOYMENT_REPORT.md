@@ -101,14 +101,16 @@ All headers were observed on the live HTTPS response. Vercel also returned
 | --- | --- |
 | Production URL | **https://sublevel-b.vercel.app** |
 | Initial verified runtime deployment (`2ecb741`) | `dpl_FQyuHSKY6ZfTadmnpcamLQZiwcQu` — READY, aliased to production |
-| Latest production deployment (`6605bb6`, test-only) | `dpl_2KuDdsFgM1jmQHtnmg2Nv5cGWzVT` — READY, build duration 7s |
-| Runtime bundle served | `47a8d81c…` (721,345 B), unchanged by test-only commits |
+| Latest production deployment (`8680db2`, docs-only) | `dpl_EatXu82T4oBGadH3g16zha3cWqeQ` — READY, build duration 6s |
+| Runtime bundle served | `47a8d81c…` (721,345 B), unchanged by test-only and docs-only commits |
 | Build output path | `vercel-output/` |
 | Failed-build behaviour | Vercel retains the previous production deployment; CI never deploys |
 
 The final source commits after `2ecb741` contain test/harness and documentation changes only. Their
 Vercel builds reproduce the same 3-file export and hashes; the live production alias continued to
-serve the verified bundle.
+serve the verified bundle. The latest docs-only deployment (`8680db2…`) was again READY and the live
+`index.html`, `deploy-config.json` and `dist/bundle.js` hashes were re-fetched and matched the
+manifest above.
 
 ---
 
@@ -191,7 +193,7 @@ The temporary browser script lives in gitignored `tests/shots/` and is not part 
 | Vercel project name | `sublevel-b` |
 | Project ID | `prj_6HX6duIKDiDvC63ks0QYU1ZFxYlW` |
 | Production URL | https://sublevel-b.vercel.app |
-| Latest production deployment ID | `dpl_2KuDdsFgM1jmQHtnmg2Nv5cGWzVT` |
+| Latest production deployment ID | `dpl_EatXu82T4oBGadH3g16zha3cWqeQ` (`8680db2…`, docs-only; runtime bundle unchanged) |
 | Build output path | `vercel-output/` |
 | Live verification | **72 / 72 passed, 0 failed** |
 | Rollback | See `PRODUCTION_HOSTING_GUIDE.md` §11 (`vercel promote` / dashboard promote; Git revert) |
