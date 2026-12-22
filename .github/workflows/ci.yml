@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build, test and validate Vercel export
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          set -o pipefail
+          npm ci 2>&1 | tee install-output.log
+
+      - name: Install Playwright Chromium with system dependencies
+        shell: bash
+        run: |
+          set -o pipefail
+          npx playwright install --with-deps chromium 2>&1 | tee playwright-install-output.log
+
+      - name: Build production bundle
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build-output.log
+
+      - name: Run full test suite
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-output.log
+
+      - name: Validate Vercel static export
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run build:vercel 2>&1 | tee vercel-build-output.log
+
+      - name: Upload failure logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-failure-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            install-output.log
+            playwright-install-output.log
+            build-output.log
+            test-output.log
+            vercel-build-output.log
+          if-no-files-found: ignore
+          retention-days: 14

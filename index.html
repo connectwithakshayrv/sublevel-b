@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SUBLEVEL B — horror</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23b00'/%3E%3C/svg%3E" />
+<style>
+  :root { --blood: #8e0f0f; --bone: #d6d2c4; --dim: #7a7d74; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--bone); overflow: hidden;
+    font-family: "Courier New", Courier, monospace; user-select: none; -webkit-user-select: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+
+  /* ---------- screens ---------- */
+  .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 40; overflow-y: auto;
+    background: radial-gradient(ellipse at 50% 42%, rgba(22,8,8,0.72) 0%, rgba(2,2,2,0.94) 55%, #000 100%); }
+  .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.55) 0 1px, transparent 1px 3px); }
+  .hidden { display: none !important; }
+  .title-inner { text-align: center; max-width: 900px; padding: 24px; position: relative; z-index: 2; }
+  .kicker { letter-spacing: 0.42em; font-size: 12px; color: #8f2a2a; margin-bottom: 18px; }
+  h1 { position: relative; font-size: clamp(48px, 10vw, 124px); letter-spacing: 0.12em; margin: 0 0 6px; color: #e8e4d8;
+    text-shadow: 0 0 22px rgba(160,10,10,0.55), 0 0 2px #fff; animation: titleFlicker 6s infinite; }
+  h1::before, h1::after { content: attr(data-text); position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  h1::before { color: #b00; transform: translate(-3px, 1px); opacity: 0.55; clip-path: inset(12% 0 56% 0); animation: glitchA 3.1s infinite steps(2); }
+  h1::after { color: #3aa6a0; transform: translate(3px, -1px); opacity: 0.4; clip-path: inset(58% 0 8% 0); animation: glitchB 2.3s infinite steps(2); }
+  @keyframes titleFlicker { 0%, 100% { opacity: 1; } 92% { opacity: 1; } 93% { opacity: 0.35; } 94% { opacity: 1; } 96% { opacity: 0.55; } 97% { opacity: 1; } }
+  @keyframes glitchA { 0%, 100% { clip-path: inset(12% 0 56% 0); transform: translate(-3px, 1px); } 50% { clip-path: inset(34% 0 42% 0); transform: translate(-7px, -1px); } }
+  @keyframes glitchB { 0%, 100% { clip-path: inset(58% 0 8% 0); transform: translate(3px, -1px); } 50% { clip-path: inset(70% 0 4% 0); transform: translate(8px, 1px); } }
+  .tag { color: #9a968a; letter-spacing: 0.14em; font-size: 14px; margin: 4px 0 30px; font-style: italic; }
+  button.big { background: #160404; color: #e9e3d5; border: 1px solid #6d1414; padding: 16px 38px; font: inherit; font-size: 18px;
+    letter-spacing: 0.28em; cursor: pointer; transition: all 0.15s; box-shadow: 0 0 0 rgba(190,20,20,0); }
+  button.big:hover { background: #4a0909; border-color: #c22; box-shadow: 0 0 28px rgba(190,20,20,0.45); letter-spacing: 0.34em; }
+  button.big:active { transform: translateY(1px); }
+  button.small { background: #101010; color: #cfc9ba; border: 1px solid #4d4d44; padding: 10px 20px; font: inherit; font-size: 12px;
+    letter-spacing: 0.22em; cursor: pointer; transition: all 0.15s; }
+  button.small:hover { background: #2a0808; border-color: #a33; color: #fff; }
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .controls { margin-top: 26px; font-size: 12px; color: #7d7d72; letter-spacing: 0.1em; line-height: 2.1; }
+  .controls b { color: #c9c3b4; font-weight: normal; border: 1px solid #3a3a34; padding: 1px 6px; margin: 0 2px; }
+  .warning { margin-top: 18px; font-size: 11px; color: #7a2f2f; letter-spacing: 0.06em; }
+  #titleRecords, #titleRunOpts { margin-top: 14px; font-size: 11px; letter-spacing: 0.16em; color: #7f7a6d; }
+  #titleRunOpts { color: #8a5a3a; margin-top: 6px; }
+
+  #screen-dead h2, #screen-win h2, #screen-pause h2 { font-size: clamp(34px, 6vw, 64px); letter-spacing: 0.2em; margin: 0 0 12px; }
+  #screen-dead h2 { color: #a31616; text-shadow: 0 0 26px rgba(160,0,0,0.8); animation: deadPulse 1.2s infinite; }
+  @keyframes deadPulse { 50% { opacity: 0.72; } }
+  #screen-win h2 { color: #cfd6c8; }
+  #screen-pause h2 { color: #a9a596; }
+  .sub { font-size: 13px; letter-spacing: 0.18em; color: #8c897d; margin-bottom: 22px; line-height: 1.9; }
+  .sub span { color: #b33; }
+  .center-col { text-align: center; position: relative; z-index: 2; padding: 24px; max-width: 720px; }
+
+  /* ---------- result cards ---------- */
+  .resultCard { border: 1px solid #3a3228; background: rgba(8,7,6,0.72); padding: 14px 20px; margin: 0 auto 18px; max-width: 520px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; text-align: left; }
+  .resultCard .stat { font-size: 11px; letter-spacing: 0.12em; color: #7f7a6d; }
+  .resultCard .stat b { display: block; color: #ded6c2; font-size: 15px; letter-spacing: 0.10em; font-weight: normal; margin-top: 3px; }
+  .resultCard .stat b.good { color: #9fd18a; }
+  .resultCard .stat b.bad { color: #d05a4a; }
+  .badges { min-height: 22px; margin: -6px 0 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge { font-size: 10px; letter-spacing: 0.16em; border: 1px solid #8a5a1c; color: #ffbf58; padding: 3px 9px; background: rgba(40,24,4,0.6); }
+  #winCardName { font-size: 11px; letter-spacing: 0.2em; color: #7f7a6d; margin-bottom: 14px; }
+
+  /* ---------- survival report sharing ---------- */
+  .share-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; }
+  .share-row button.small { padding: 8px 14px; font-size: 11px; }
+  .share-status { min-height: 16px; font-size: 11px; letter-spacing: 0.12em; color: #9fd18a; margin-bottom: 8px; }
+  .share-status.err { color: #d05a4a; }
+  .challenge-line { font-size: 11px; letter-spacing: 0.12em; color: #a06a3a; margin-bottom: 6px; line-height: 1.6; }
+  .challenge-line a { color: #c9a25e; text-decoration: underline; word-break: break-all; }
+  .share-fallback { width: min(520px, 100%); height: 96px; margin: 4px auto 12px; display: block; background: #0c0b0a; color: #bfb8a8;
+    border: 1px solid #4a4034; font: 11px/1.5 "Courier New", Courier, monospace; padding: 8px; resize: vertical; user-select: text; -webkit-user-select: text; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+  #hud .tl { position: absolute; top: 22px; left: 26px; }
+  #fuseCount { font-size: 15px; letter-spacing: 0.26em; color: #cdb98a; text-shadow: 0 0 8px rgba(0,0,0,0.9); }
+  #fusePips { display: flex; gap: 6px; margin-top: 8px; }
+  #fusePips i { width: 20px; height: 5px; background: #2a2417; border: 1px solid #4a4028; display: block; }
+  #fusePips i.on { background: #ffa51c; box-shadow: 0 0 8px rgba(255,165,28,0.8); border-color: #ffa51c; }
+  #objectiveText { margin-top: 10px; font-size: 11px; letter-spacing: 0.12em; color: #8d8b80; max-width: 330px; text-shadow: 0 0 6px #000; }
+  #hud .tr { position: absolute; top: 22px; right: 26px; text-align: right; font-size: 11px; letter-spacing: 0.16em; color: #7e7a6e; text-shadow: 0 0 6px #000; }
+  #roomLabel { color: #b4ac98; font-size: 12px; letter-spacing: 0.22em; margin-bottom: 6px; }
+  #hud .bl { position: absolute; bottom: 24px; left: 26px; }
+  .meterRow { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+  .meterLabel { font-size: 10px; letter-spacing: 0.22em; color: #8d8b80; width: 46px; }
+  #batteryBar { width: 140px; height: 8px; background: #101010; border: 1px solid #3a3a34; position: relative; }
+  #batteryFill { height: 100%; width: 80%; background: linear-gradient(90deg, #8a6a1d, #ffd25a); box-shadow: 0 0 8px rgba(255,200,80,0.4); transition: width 0.15s linear; }
+  #batteryFill.low { background: linear-gradient(90deg, #6b1010, #ff3b2a); }
+  #staminaBar { width: 140px; height: 4px; background: #0c1010; border: 1px solid #253030; position: relative; }
+  #staminaFill { height: 100%; width: 100%; background: #7ea6a0; }
+  #breathWrap { display: none; }
+  #breathWrap.show { display: flex; }
+  #breathBar { width: 140px; height: 8px; background: #061014; border: 1px solid #1f4a55; }
+  #breathFill { height: 100%; width: 100%; background: linear-gradient(90deg, #1b7687, #7fe3f0); }
+  #breathFill.low { background: linear-gradient(90deg, #7a1b1b, #ff5a48); }
+  #hideHint { display: none; margin-top: 8px; font-size: 10px; letter-spacing: 0.14em; color: #86a2a8; text-shadow: 0 0 6px #000; }
+  #hideHint.show { display: block; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: rgba(230,225,210,0.5); transform: translate(-50%, -50%); }
+  #prompt { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); font-size: 14px; letter-spacing: 0.18em; color: #e7dcc0;
+    background: rgba(4,4,4,0.72); border: 1px solid rgba(140,110,60,0.4); padding: 8px 16px; opacity: 0; transition: opacity 0.1s; white-space: nowrap; }
+  #prompt.show { opacity: 1; }
+  #prompt b { color: #ffb62e; font-weight: normal; }
+  #message { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); font-size: 15px; letter-spacing: 0.14em; color: #ded9cc;
+    text-shadow: 0 0 12px #000, 0 0 3px #000; opacity: 0; transition: opacity 0.5s; text-align: center; max-width: 80vw; }
+  #message.show { opacity: 1; }
+  #message.red { color: #e35454; }
+  #fearEdge { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 180px rgba(120,0,0,0); transition: box-shadow 0.3s; }
+
+  /* ---------- subtitles & room banner ---------- */
+  #subtitle { position: fixed; left: 50%; bottom: 7.2%; transform: translateX(-50%); z-index: 35; max-width: 76vw; text-align: center;
+    font-size: 15px; letter-spacing: 0.08em; color: #e2dbca; background: rgba(2,2,2,0.55); padding: 4px 14px; border-radius: 2px;
+    text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+  #subtitle.show { opacity: 1; }
+  #roomBanner { position: fixed; top: 12%; left: 50%; transform: translateX(-50%); z-index: 21; text-align: center; pointer-events: none;
+    opacity: 0; transition: opacity 0.8s; text-shadow: 0 0 18px #000, 0 0 4px #000; }
+  #roomBanner.show { opacity: 1; }
+  #roomBanner .rn { font-size: 22px; letter-spacing: 0.42em; color: #ddd5c1; }
+  #roomBanner .rl { margin-top: 8px; font-size: 13px; letter-spacing: 0.12em; color: #a49c8b; font-style: italic; }
+
+  /* ---------- hiding overlay (locker slats) ---------- */
+  /* Locker slats: three dark bands and three clear viewing slits (the wide
+     centre slit holds the threat), with a soft tube vignette so the player can
+     read what is in front of the locker while still feeling enclosed. */
+  #hideOverlay { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none;
+    background: linear-gradient(to bottom,
+      #030303 0%, #030303 7%, rgba(3,3,3,0) 10%, rgba(3,3,3,0) 26%,
+      #030303 29%, #030303 35%, rgba(3,3,3,0) 38%, rgba(3,3,3,0) 62%,
+      #030303 65%, #030303 71%, rgba(3,3,3,0) 74%, rgba(3,3,3,0) 90%,
+      #030303 93%, #030303 100%);
+    box-shadow: inset 0 0 110px 34px #000, inset 54px 0 80px -40px #000, inset -54px 0 80px -40px #000; }
+  #hideOverlay.active { display: block; }
+
+  /* ---------- narrative note panel ---------- */
+  #notePanel { position: fixed; inset: 0; z-index: 38; display: flex; align-items: center; justify-content: center;
+    background: rgba(2,2,2,0.78); padding: 20px; }
+  .note-sheet { max-width: 640px; width: 100%; max-height: 82vh; overflow-y: auto; background: linear-gradient(160deg, #ddd3b6, #bfb392);
+    color: #211a10; padding: 30px 34px 24px; box-shadow: 0 20px 80px rgba(0,0,0,0.85), inset 0 0 60px rgba(90,60,20,0.35);
+    transform: rotate(-0.4deg); font-family: "Courier New", Courier, monospace; }
+  .note-sheet .nt { font-size: 15px; letter-spacing: 0.22em; font-weight: bold; border-bottom: 2px solid #4a3a22; padding-bottom: 10px; margin-bottom: 16px; }
+  .note-sheet .nb { font-size: 15px; line-height: 1.75; white-space: pre-wrap; letter-spacing: 0.02em; }
+  .note-sheet .nh { margin-top: 20px; font-size: 11px; letter-spacing: 0.2em; color: #5a4a2e; text-align: right; }
+
+  /* ---------- settings panel ---------- */
+  #screen-settings { z-index: 50; background: rgba(2,2,2,0.90); }
+  .settings-box { position: relative; z-index: 2; width: min(720px, 94vw); max-height: 90vh; overflow-y: auto; padding: 26px 30px;
+    border: 1px solid #3c3328; background: rgba(9,8,7,0.96); box-shadow: 0 0 60px rgba(0,0,0,0.9); }
+  .settings-box h2 { margin: 0 0 4px; font-size: 24px; letter-spacing: 0.28em; color: #d9d2c2; font-weight: normal; }
+  .settings-box .sd { font-size: 11px; letter-spacing: 0.16em; color: #7d786c; margin-bottom: 18px; }
+  .set-group { margin: 18px 0 8px; font-size: 11px; letter-spacing: 0.26em; color: #a3583a; border-bottom: 1px solid #2c2620; padding-bottom: 6px; }
+  .set-group span { color: #6a665d; letter-spacing: 0.08em; margin-left: 8px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; font-size: 13px; letter-spacing: 0.08em; color: #c9c2b1; }
+  .set-row input[type=range] { width: 260px; accent-color: #a33; }
+  .set-row input[type=checkbox] { width: 18px; height: 18px; accent-color: #a33; }
+  .set-row select { background: #121110; color: #ded5c2; border: 1px solid #4a4034; font: inherit; font-size: 12px; padding: 5px 8px; letter-spacing: 0.1em; }
+  .set-row .v { width: 48px; text-align: right; color: #a8a08d; font-size: 12px; }
+  .set-note { font-size: 11px; color: #6f6a60; line-height: 1.6; margin-top: 4px; }
+  .settings-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* ---------- jumpscare face ---------- */
+  #face { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 60; display: none; background: #000; }
+  #face.active { display: block; animation: faceShake 0.09s infinite; }
+  @keyframes faceShake {
+    0% { transform: translate(0,0) scale(1.06) rotate(0deg); filter: contrast(1.25) brightness(1.08); }
+    25% { transform: translate(-14px, 9px) scale(1.12) rotate(-1.2deg); filter: contrast(1.5) brightness(1.2) saturate(0.6); }
+    50% { transform: translate(11px, -12px) scale(1.08) rotate(1deg); filter: contrast(1.15) brightness(0.92); }
+    75% { transform: translate(-7px, -6px) scale(1.14) rotate(-0.5deg) scaleX(-1); filter: contrast(1.6) brightness(1.15); }
+    100% { transform: translate(8px, 7px) scale(1.07) rotate(0.6deg); filter: contrast(1.3) brightness(1.05); }
+  }
+  #c.shake { animation: camShake 0.07s infinite; }
+  @keyframes camShake {
+    0% { transform: translate(0, 0) scale(1.03); } 25% { transform: translate(-9px, 5px) scale(1.05); }
+    50% { transform: translate(7px, -8px) scale(1.03); } 75% { transform: translate(-5px, -4px) scale(1.06); } 100% { transform: translate(6px, 6px) scale(1.04); }
+  }
+  #static { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.09) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 7px); mix-blend-mode: screen; }
+
+  /* ---------- reduced flashing accessibility mode ---------- */
+  body.reduced-flash h1, body.reduced-flash h1::before, body.reduced-flash h1::after,
+  body.reduced-flash #screen-dead h2, body.reduced-flash #face.active, body.reduced-flash #c.shake { animation: none !important; }
+  body.reduced-flash h1::before, body.reduced-flash h1::after { display: none; }
+  body.reduced-flash #static { display: none; }
+  body.reduced-flash #face.active { transform: none !important; filter: contrast(1.1) brightness(0.9) !important; }
+  body.reduced-flash .screen::after { opacity: 0.15; }
+  body.reduced-flash #c.shake { transform: none !important; }
+
+  #loading { position: fixed; inset: 0; background: #000; z-index: 100; display: flex; align-items: center; justify-content: center;
+    letter-spacing: 0.4em; font-size: 13px; color: #7d2a2a; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="static"></div>
+<div id="hideOverlay"></div>
+<canvas id="face" width="1024" height="768"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="tl">
+    <div id="fuseCount">FUSES 0 / 5</div>
+    <div id="fusePips"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="objectiveText"></div>
+  </div>
+  <div class="tr">
+    <div id="roomLabel">RECEPTION</div>
+    <div id="notesLabel">NOTES 0 / 8</div>
+  </div>
+  <div class="bl">
+    <div class="meterRow"><div class="meterLabel">LIGHT</div><div id="batteryBar"><div id="batteryFill"></div></div></div>
+    <div class="meterRow"><div class="meterLabel">STAMINA</div><div id="staminaBar"><div id="staminaFill"></div></div></div>
+    <div class="meterRow" id="breathWrap"><div class="meterLabel">BREATH</div><div id="breathBar"><div id="breathFill"></div></div></div>
+    <div id="hideHint">[CTRL] HOLD BREATH &nbsp;·&nbsp; [E] LEAVE LOCKER</div>
+  </div>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="message"></div>
+  <div id="fearEdge"></div>
+</div>
+
+<div id="roomBanner"><div class="rn"></div><div class="rl"></div></div>
+<div id="subtitle"></div>
+
+<div id="notePanel" class="hidden">
+  <div class="note-sheet">
+    <div class="nt" id="noteTitle"></div>
+    <div class="nb" id="noteBody"></div>
+    <div class="nh">[E] CLOSE</div>
+  </div>
+</div>
+
+<div id="screen-title" class="screen hidden">
+  <div class="title-inner">
+    <div class="kicker">ASHGROVE SANATORIUM · SUBLEVEL B · 3:17 AM</div>
+    <h1 data-text="SUBLEVEL B">SUBLEVEL B</h1>
+    <p class="tag">Something down here remembers your name.</p>
+    <button id="btn-start" class="big">ENTER THE DARK</button>
+    <div class="btn-row"><button id="btn-settings-title" class="small">SETTINGS &amp; ACCESSIBILITY</button></div>
+    <div id="titleRecords">NO RECORDS YET</div>
+    <div id="titleRunOpts"></div>
+    <div class="controls"><b>WASD</b> move &nbsp; <b>MOUSE</b> look &nbsp; <b>F</b> flashlight &nbsp; <b>SHIFT</b> sprint &nbsp; <b>E</b> interact / hide / read &nbsp; <b>CTRL</b> hold breath &nbsp; <b>ESC</b> pause</div>
+    <div class="warning">⚠ Use headphones. Contains flashing images, loud sudden sounds and intense jump scares.<br>Reduced-flashing mode and subtitles are available in Settings.</div>
+  </div>
+</div>
+
+<div id="screen-pause" class="screen hidden">
+  <div class="center-col">
+    <h2>PAUSED</h2>
+    <div class="sub">It is still down here with you.</div>
+    <button id="btn-resume" class="big">KEEP GOING</button>
+    <div class="btn-row">
+      <button id="btn-settings-pause" class="small">SETTINGS</button>
+      <button id="btn-restart-pause" class="small">RESTART RUN</button>
+      <button id="btn-title-pause" class="small">QUIT TO TITLE</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-dead" class="screen hidden">
+  <div class="center-col">
+    <h2>IT FOUND YOU</h2>
+    <div class="sub" id="deadSub">The dark keeps what it catches.</div>
+    <div class="resultCard" id="deadStats"></div>
+    <div class="badges" id="deadBadges"></div>
+    <div class="challenge-line" id="challengeLine-dead"></div>
+    <div class="share-row">
+      <button id="btn-share-dead" class="small">SHARE RESULT</button>
+      <button id="btn-copy-dead" class="small">COPY REPORT</button>
+      <button id="btn-card-dead" class="small">SAVE CARD (PNG)</button>
+    </div>
+    <div class="share-status" id="shareStatus-dead" role="status" aria-live="polite"></div>
+    <textarea class="share-fallback hidden" id="shareFallback-dead" readonly aria-label="Shareable run report"></textarea>
+    <button id="btn-retry" class="big">WALK BACK IN</button>
+    <div class="btn-row"><button id="btn-title-dead" class="small">TITLE</button></div>
+  </div>
+</div>
+
+<div id="screen-win" class="screen hidden">
+  <div class="center-col">
+    <h2>YOU ESCAPED</h2>
+    <div class="sub" id="winSub"></div>
+    <div id="winCardName"></div>
+    <div class="resultCard" id="winStats"></div>
+    <div class="badges" id="winBadges"></div>
+    <div class="challenge-line" id="challengeLine-win"></div>
+    <div class="share-row">
+      <button id="btn-share-win" class="small">SHARE RESULT</button>
+      <button id="btn-copy-win" class="small">COPY REPORT</button>
+      <button id="btn-card-win" class="small">SAVE CARD (PNG)</button>
+    </div>
+    <div class="share-status" id="shareStatus-win" role="status" aria-live="polite"></div>
+    <textarea class="share-fallback hidden" id="shareFallback-win" readonly aria-label="Shareable run report"></textarea>
+    <button id="btn-again" class="big">PLAY AGAIN</button>
+    <div class="btn-row"><button id="btn-title-win" class="small">TITLE</button></div>
+  </div>
+</div>
+
+<div id="screen-settings" class="screen hidden">
+  <div class="settings-box">
+    <h2>SETTINGS</h2>
+    <div class="sd">ASHGROVE SANATORIUM · TERMINAL CONFIG</div>
+
+    <div class="set-group">AUDIO</div>
+    <label class="set-row"><span>Master volume</span><input id="set-master" type="range" min="0" max="100" step="1"><span class="v" id="val-master"></span></label>
+    <label class="set-row"><span>Ambience volume</span><input id="set-ambience" type="range" min="0" max="100" step="1"><span class="v" id="val-ambience"></span></label>
+    <label class="set-row"><span>SFX volume</span><input id="set-sfx" type="range" min="0" max="100" step="1"><span class="v" id="val-sfx"></span></label>
+    <label class="set-row"><span>Creature volume</span><input id="set-creature" type="range" min="0" max="100" step="1"><span class="v" id="val-creature"></span></label>
+
+    <div class="set-group">CONTROLS &amp; ACCESSIBILITY</div>
+    <label class="set-row"><span>Mouse sensitivity</span><input id="set-sensitivity" type="range" min="20" max="250" step="5"><span class="v" id="val-sensitivity"></span></label>
+    <label class="set-row"><span>Reduced flashing mode</span><input id="set-reduced" type="checkbox"></label>
+    <label class="set-row"><span>Subtitles for audio cues</span><input id="set-subtitles" type="checkbox"></label>
+
+    <div class="set-group">GRAPHICS</div>
+    <label class="set-row"><span>Render quality</span>
+      <select id="set-quality"><option value="low">LOW — 75% resolution</option><option value="medium">MEDIUM — 100% resolution</option><option value="high">HIGH — native up to 150% resolution</option></select>
+    </label>
+    <label class="set-row"><span>Shadow quality</span>
+      <select id="set-shadows"><option value="off">OFF</option><option value="low">LOW (512)</option><option value="high">HIGH (1024)</option></select>
+    </label>
+    <label class="set-row"><span>Post-processing (grain, grade, distortion)</span><input id="set-postfx" type="checkbox"></label>
+
+    <div class="set-group">RUN OPTIONS <span>applied on the next run</span></div>
+    <label class="set-row"><span>Difficulty</span>
+      <select id="set-difficulty"><option value="normal">NORMAL — intended experience</option><option value="nightmare">NIGHTMARE — faster, hungrier</option><option value="hardcore">HARDCORE — one battery, no mercy</option></select>
+    </label>
+    <label class="set-row"><span>Daily seed (deterministic run)</span><input id="set-daily" type="checkbox"></label>
+    <label class="set-row"><span>No batteries challenge</span><input id="set-nobatteries" type="checkbox"></label>
+    <label class="set-row"><span>Speedrun mode (tracks fastest escape)</span><input id="set-speedrun" type="checkbox"></label>
+    <div class="set-note">Settings are saved in this browser. All audio is synthesised in real time; no external assets are loaded.</div>
+
+    <div class="settings-actions"><button id="btn-settings-close" class="big" style="font-size:14px;padding:10px 26px;">CLOSE</button></div>
+  </div>
+</div>
+
+<div id="loading">LOADING SUBLEVEL B…</div>
+<script type="module" src="./dist/bundle.js"></script>
+</body>
+</html>

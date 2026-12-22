@@ -1,0 +1,24 @@
+{
+  "name": "sublevel-b",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SUBLEVEL B — a procedural 3D psychological survival horror game built with Three.js, WebGL and Web Audio API.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --outfile=dist/bundle.js --minify --loader:.png=file --loader:.jpg=file --asset-names=assets/[name] --define:__DEV_HOOKS__=false",
+    "build:dev": "esbuild src/main.js --bundle --format=esm --outfile=dist/dev/bundle.js --sourcemap --loader:.png=file --loader:.jpg=file --asset-names=assets/[name] --define:__DEV_HOOKS__=true",
+    "build:all": "npm run build && npm run build:dev",
+    "start": "node server.mjs",
+    "dev": "npm run build && node server.mjs",
+    "test": "npm run build:all && node tests/run.mjs",
+    "package": "node scripts/package.mjs",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1"
+  }
+}
