@@ -2,6 +2,8 @@
 
 **Applies to:** `sublevel-b@1.1.0`
 **Architecture:** GitHub is the public source of truth; GitHub Actions runs the CI gate; Vercel builds the repository from source and serves a validated static export (`vercel-output/`).
+**Current public source:** https://github.com/connectwithakshayrv/sublevel-b (default branch `main`)
+**Current production URL:** https://sublevel-b.vercel.app (verified live on 2026-12-22; 72/72 checks passed)
 
 > **No credentials in this document.** Authentication uses the existing `gh` / `vercel` CLI keyring sessions. Never paste tokens into the repository, CI files, docs or chat.
 
@@ -48,31 +50,28 @@ No environment variables or repository secrets are required: the game is fully c
 
 ---
 
-## 3. One-time GitHub publication
+## 3. One-time GitHub publication (executed 2026-12-22)
 
-1. Confirm the authenticated account and target repository. The release was prepared for repository name **`sublevel-b`**, visibility **Public**, default branch **`main`**.
-2. Commit locally on `main` and push **without force**:
+The empty pre-existing public repository `connectwithakshayrv/SUBLEVEL-B` was renamed to
+`connectwithakshayrv/sublevel-b` and used as the public source. It contained no commits, branches,
+tags or releases before publication.
+
+1. The authenticated account was `connectwithakshayrv`; target repository name **`sublevel-b`**, visibility **Public**, default branch **`main`**.
+2. The prepared local `main` branch was pushed **without force**:
    ```bash
-   git remote add origin https://github.com/<owner>/sublevel-b.git
+   git remote add origin https://github.com/connectwithakshayrv/sublevel-b.git
    git push -u origin main
    ```
-3. Set description and topics:
-   ```bash
-   gh repo edit <owner>/sublevel-b \
-     --description "A procedural 3D psychological survival horror game built with Three.js, WebGL and Web Audio API." \
-     --add-topic threejs --add-topic javascript --add-topic webgl --add-topic horror-game \
-     --add-topic survival-horror --add-topic procedural-generation --add-topic game-development \
-     --add-topic web-audio-api --add-topic playwright --add-topic indie-game
-   ```
-4. Tag and publish the release with the verified ZIP (never attach an unverified or stale ZIP):
-   ```bash
-   git tag -a v1.1.0 -m "SUBLEVEL B v1.1.0 — First Public Release"
-   git push origin v1.1.0
-   gh release create v1.1.0 dist/sublevel-b-1.1.0.zip \
-     --title "SUBLEVEL B v1.1.0 — First Public Release" \
-     --notes-file <release-notes.md>
-   ```
-   Check `git tag -l`, `gh release list` and `gh release view v1.1.0` before creating anything; never overwrite an existing release or tag.
+   Initial public commit: `565b87e8fd53699072ed2361573e6b2f06f6dcf68309936b58fe0614bc54a138`.
+3. Repository description and topics were set with `gh repo edit`; the resulting topics are
+   `game-development`, `horror-game`, `indie-game`, `javascript`, `playwright`,
+   `procedural-generation`, `survival-horror`, `threejs`, `web-audio-api`, `webgl`.
+4. The `v1.1.0` annotated tag and GitHub Release are the final publication step from the verified
+   source with the freshly rebuilt `dist/sublevel-b-1.1.0.zip`. Existing tags/releases are checked
+   first; none are overwritten. Execution details are recorded in `GITHUB_PUBLISHING_REPORT.md`.
+
+For a future version, repeat the same pattern with a new tag/version. Never force-push published
+history or replace an existing release asset.
 
 ---
 
@@ -97,9 +96,16 @@ The workflow has `contents: read` permissions, no secrets, and no deploy step. T
 
 ## 5. Vercel project configuration
 
-### 5.1 Preferred: Git integration (dashboard import)
+### 5.1 Git integration (actual project configuration)
 
-1. Sign in to Vercel as the repository owner (account `connectwithakshayrv`, team `connectwithakshayrv-4088s-projects`, plan Hobby).
+The live project is **`sublevel-b`** (project ID `prj_6HX6duIKDiDvC63ks0QYU1ZFxYlW`) in team
+`connectwithakshayrv-4088s-projects` on the Hobby plan. It is connected to
+`connectwithakshayrv/sublevel-b`, uses production branch `main`, and serves
+**https://sublevel-b.vercel.app**. The local `.vercel/` link directory is ignored by Git.
+
+To recreate the same configuration on another account or repository:
+
+1. Sign in to Vercel as the repository owner.
 2. **Add New… → Project → Import Git Repository** and select the published repository.
 3. Project settings:
 
@@ -119,9 +125,19 @@ The workflow has `contents: read` permissions, no secrets, and no deploy step. T
    - Pull requests targeting `main` create **preview deployments** (they are not the production URL).
    - If **Root Directory** or **Framework Preset** is ever changed away from the values above, the build/export is misconfigured; revert to the table.
 
-### 5.2 Alternative: Vercel CLI deploy (used only if Git integration is unavailable or not yet approved)
+### 5.2 CLI setup / fallback deployment
 
-Run from the repository root after explicit approval:
+The initial project creation and Git connection were performed from the CLI after approval:
+
+```bash
+vercel whoami
+vercel link --yes
+vercel git connect
+```
+
+This wrote the ignored local `.vercel/` project link and connected project `sublevel-b` to the public
+GitHub remote. Later pushes to `main` deployed automatically. For an emergency or approved manual
+production deployment from an already-verified working tree, run from the repository root:
 
 ```bash
 vercel whoami                       # confirm account
@@ -214,6 +230,10 @@ Challenge links preserve the run configuration: `?challenge=1&seed=<n>&difficult
 ---
 
 ## 9. Post-deployment verification (required for every production release)
+
+> **Executed for the current production deployment on 2026-12-22: 72 / 72 checks passed, 0 failed.**
+> The full evidence is recorded in `docs/VERCEL_DEPLOYMENT_REPORT.md` §6. The temporary browser driver
+> is gitignored under `tests/shots/` and is not part of the shipped test suite.
 
 Run against the **live HTTPS URL** (not localhost), and record actual results in `docs/VERCEL_DEPLOYMENT_REPORT.md`:
 

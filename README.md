@@ -22,13 +22,13 @@ A procedural 3D psychological survival-horror game built from scratch with **Thr
 
 | Item | Status |
 | --- | --- |
-| **Playable demo** | **Pending deployment verification** — the public URL will be added here only after the live deployment is verified. |
-| **Source repository** | **Pending publication** — GitHub publication is awaiting explicit owner approval. |
-| **GitHub Release** | `v1.1.0` build is verified locally; the public release and downloadable ZIP are pending publication. |
-| **CI** | GitHub Actions workflow is included (`.github/workflows/ci.yml`); its first run is pending the initial push. |
-| **Automated tests** | **415 / 415** checks passing across 8 suites (`npm test`, final publication build — 2026-12-22, 188.8 s). |
+| **Playable demo** | **Live — [https://sublevel-b.vercel.app](https://sublevel-b.vercel.app)** — production deployment verified on 2026-12-22: 72/72 live checks passed (HTTPS/security headers, desktop gameplay, challenge seed, creature/death/share flow and mobile layout). |
+| **Source repository** | **Public — [github.com/connectwithakshayrv/sublevel-b](https://github.com/connectwithakshayrv/sublevel-b)** — owner `connectwithakshayrv`, default branch `main`, MIT licence. |
+| **GitHub Release** | `v1.1.0` source is verified; public tag and release ZIP publication are recorded in [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md). |
+| **CI** | **GitHub Actions is live** — `.github/workflows/ci.yml` runs the build, full 8-suite test gate and Vercel export validation on every push to `main`; CI history and the first green run are recorded in [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md). |
+| **Automated tests** | **418 / 418** checks passing across 8 suites (`npm test`, final publication source — 2026-12-22). |
 
-> No public URL, release link or CI badge is shown until it has actually been verified. See the [release notes](#release-v110) and [deployment guide](docs/PRODUCTION_HOSTING_GUIDE.md).
+> Public URLs and CI status are shown only after live verification. See the [release notes](#release-v110), [publishing report](docs/GITHUB_PUBLISHING_REPORT.md), [deployment report](docs/VERCEL_DEPLOYMENT_REPORT.md) and [hosting guide](docs/PRODUCTION_HOSTING_GUIDE.md).
 
 ---
 
@@ -230,19 +230,19 @@ npm run package             # deterministic release ZIP + checksums
 node tests/visual_qa.mjs    # 36 screenshots + 41 assertions (dev bundle, SwiftShader)
 ```
 
-### Automated gate (final publication build — 2026-12-22)
+### Automated gate (final publication source — 2026-12-22)
 
 ```text
 ▶ director-unit            38 passed, 0 failed (0.1s)
-▶ core                     40 passed, 0 failed (32.1s)
-▶ settings-accessibility   44 passed, 0 failed (14.4s)
-▶ hide-lore                49 passed, 0 failed (31.2s)
-▶ director-entity-audio    69 passed, 0 failed (25.9s)
-▶ performance              26 passed, 0 failed (30.5s)
-▶ wave11-release          116 passed, 0 failed (46.7s)
-▶ production               33 passed, 0 failed (7.8s)
+▶ core                     40 passed, 0 failed (30.7s)
+▶ settings-accessibility   47 passed, 0 failed (14.8s)
+▶ hide-lore                49 passed, 0 failed (42.8s)
+▶ director-entity-audio    69 passed, 0 failed (27.1s)
+▶ performance              26 passed, 0 failed (30.7s)
+▶ wave11-release          116 passed, 0 failed (49.9s)
+▶ production               33 passed, 0 failed (8.7s)
 
-TOTAL 415 passed, 0 failed in 188.8s   (exit code 0; Playwright Chromium 161.0.8219.4 headless, SwiftShader)
+TOTAL 418 passed, 0 failed in 205.0s   (exit code 0; Playwright Chromium 161.0.8219.4 headless, SwiftShader)
 ```
 
 - `tests/run.mjs` starts one hardened static server and one headless Playwright Chromium instance, then runs all eight suites sequentially; it exits non-zero on any failure.
@@ -297,10 +297,10 @@ The game requires WebGL 2, ES modules and Web Audio; desktop keyboard + mouse is
 | Artifact | Details |
 | --- | --- |
 | Version | `1.1.0` (`package.json`, release candidate prepared 2026-12-21; publication build 2026-12-22) |
-| Production bundle | `dist/bundle.js` — 721,313 bytes (704.4 KiB minified), SHA-256 `77de22aeb0ebd584d6d5206f67009d864a8cbb98dff176bc258d9d38c65f0148` |
+| Production bundle | `dist/bundle.js` — 721,345 bytes (704.4 KiB minified), SHA-256 `47a8d81c90db92df1377a37f5dae7528e8c2224d76c6eec77c54b199369fbd89` |
 | Release ZIP | `dist/sublevel-b-1.1.0.zip` — deterministic STORED zip, 58 files, ~1.6 MB, built by `npm run package` (zip SHA-256 is printed by the package command and attached to the GitHub Release) |
 | ZIP contents | runtime (`index.html`, `deploy-config.json`, `dist/bundle.js`, `server.mjs`), source, scripts, tests (code only), docs, `package.json`, `package-lock.json`, `README.md`, `LICENSE`. Excludes `node_modules`, dev bundles/maps, test shots, measurement JSON, legacy probes, repo-only metadata and portfolio screenshots. |
-| GitHub Release | **Pending publication approval** — release notes and downloadable ZIP will be published at the GitHub Release page once approved. |
+| GitHub Release | `v1.1.0` is the first public release source; tag, release notes and verified downloadable ZIP publication are recorded in [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md). |
 | Documentation | [`docs/WAVE_11_RELEASE_READINESS.md`](docs/WAVE_11_RELEASE_READINESS.md) · [`docs/WAVE_11_SECURITY_AND_RELEASE_AUDIT.md`](docs/WAVE_11_SECURITY_AND_RELEASE_AUDIT.md) · [`docs/WAVE_11_CHANGELOG.md`](docs/WAVE_11_CHANGELOG.md) · [`docs/GITHUB_PUBLISHING_REPORT.md`](docs/GITHUB_PUBLISHING_REPORT.md) · [`docs/VERCEL_DEPLOYMENT_REPORT.md`](docs/VERCEL_DEPLOYMENT_REPORT.md) · [`docs/PRODUCTION_HOSTING_GUIDE.md`](docs/PRODUCTION_HOSTING_GUIDE.md) |
 
 ### Deploying your own copy

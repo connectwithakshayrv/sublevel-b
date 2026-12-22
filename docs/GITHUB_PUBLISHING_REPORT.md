@@ -2,59 +2,54 @@
 
 **Date:** 2026-12-22
 **Release:** `sublevel-b@1.1.0`
-**Owner:** `connectwithakshayrv` (Akshay R V, GitHub user id 237313255)
+**Owner:** `connectwithakshayrv` (Akshay R V, GitHub user id 237313255 / node id `U_kgDODiUc5w`)
 
-> ## STATUS: PENDING EXPLICIT OWNER APPROVAL (gate G1)
-> Local repository preparation, verification, packaging and secret scanning are **complete**. **Nothing has been pushed, renamed or published.** The repository, tag and release actions below will run only after explicit owner approval, and this report will be updated with the verified URLs and commit SHA afterwards.
+> ## STATUS: PUBLISHED — repository is live; tag + release publication recorded in §6
+> Owner approval for gate G1 was granted and the prepared repository was published as
+> **`connectwithakshayrv/sublevel-b`** on 2026-12-22. The initial public commit is
+> `565b87e8fd53699072ed2361573e6b2f06f6dcf68309936b58fe0614bc54a138`. Publication used ordinary
+> pushes to `main`; no force-push, history rewrite or existing-release overwrite was performed.
 
 ---
 
-## 1. Verified GitHub identity and target repository
+## 1. Published GitHub repository
 
-| Item | Value |
+| Item | Verified value |
 | --- | --- |
-| Authenticated account | `connectwithakshayrv` (`gh auth status`: keyring session, scopes `gist, read:org, repo, workflow`) |
-| Existing repository found | `connectwithakshayrv/SUBLEVEL-B` — **Public**, created 2026-12-19T13:04:35Z, **completely empty** (`size: 0`, no branches/commits/tags/releases), default branch `main`, admin permission |
-| Proposed target | **`connectwithakshayrv/sublevel-b`** — use the existing empty repository and optionally rename it to lowercase `sublevel-b` (GitHub resolves names case-insensitively; rename is reversible and requires admin) |
+| Repository URL | **https://github.com/connectwithakshayrv/sublevel-b** |
+| Owner | `connectwithakshayrv` (Akshay R V) |
 | Visibility | **Public** |
-| Default branch | `main` |
-| Proposed description | *A procedural 3D psychological survival horror game built with Three.js, WebGL and Web Audio API.* |
-| Proposed topics | `threejs`, `javascript`, `webgl`, `horror-game`, `survival-horror`, `procedural-generation`, `game-development`, `web-audio-api`, `playwright`, `indie-game` |
+| Default branch | **`main`** |
+| Created | 2026-12-19T13:04:35Z (existing empty repository, renamed to lowercase before publication) |
+| Description | *A procedural 3D psychological survival horror game built with Three.js, WebGL and Web Audio API.* |
+| Topics | `game-development`, `horror-game`, `indie-game`, `javascript`, `playwright`, `procedural-generation`, `survival-horror`, `threejs`, `web-audio-api`, `webgl` |
 | Licence | **MIT** (`LICENSE`, "Copyright (c) 2026 SUBLEVEL B contributors") |
+| Remote | `origin` → `https://github.com/connectwithakshayrv/sublevel-b.git` (HTTPS; no token in repository, CI or chat) |
 
-**No existing remote was modified.** The existing empty repository was discovered during Phase 0; it has no content to overwrite. Renaming it to lowercase is optional and will not be done unless included in the owner's approval.
+The pre-existing empty public repository was renamed from `SUBLEVEL-B` to `sublevel-b` before the
+first push. It contained no commits, branches, tags or releases, so no published history or asset
+was overwritten.
 
 ---
 
-## 2. Local repository state
+## 2. Public commit history (2026-12-22)
 
-| Item | Value |
+All commits below are on `origin/main`. The first commit is the verified v1.1.0 release source;
+later commits contain the keyboard-operable settings fix and CI/test-harness stabilisation for slow
+software-rendered Linux runners. No runtime rendering, physics, AI, Director or audio behaviour was
+changed by the CI-stabilisation commits.
+
+| Commit | Subject |
 | --- | --- |
-| Branch | `main` |
-| Remote | None yet (`origin` will be added only on approval; HTTPS via `gh` credential helper — no token in chat or repo) |
-| Commit history | Initial local commit prepared on `main` (single release commit; see `git log`). No force-push, no history rewriting. |
-| Working tree | Clean after commit (ignored artifacts remain on disk: `node_modules/`, `dist/` including `dist/dev` and the release ZIP, `.DS_Store`, test shots, benchmark JSON, legacy probes). |
-| Git identity | `Akshay R V` / `237313255+connectwithakshayrv@users.noreply.github.com` |
-
-### Included files (tracked)
-
-- **Runtime/game:** `index.html`, `deploy-config.json` (`{"publicUrl": ""}`), `src/` (12 modules)
-- **Build/hosting:** `package.json`, `package-lock.json`, `scripts/package.mjs`, `scripts/build-vercel.mjs`, `vercel.json`, `server.mjs`, `deploy-config.json`
-- **CI:** `.github/workflows/ci.yml`
-- **Tests:** `tests/run.mjs`, `tests/harness.mjs`, `tests/suites/` (8 suites), `tests/visual_qa.mjs`, `tests/perf_real_gpu.mjs`, `tests/compat_check.mjs`, `tests/safari_probe.mjs`
-- **Docs:** `README.md`, `LICENSE`, `docs/` (design docs, Wave 11 reports, deployment audit/reports/guide)
-- **Portfolio assets:** `screenshots/` (7 optimised PNGs: `main-menu.png`, `reception.png`, `entity.png`, `entity-enraged.png`, `generator-room.png`, `escape-ending.png`, `settings.png`)
-- **Git hygiene:** `.gitignore`
-
-### Excluded/ignored files (not tracked)
-
-- `node_modules/`, `.DS_Store`, `tests/.DS_Store`, `__MACOSX/`
-- `dist/` (generated bundle, dev bundle/source map, release ZIP), `vercel-output/`, `.vercel/`, `.vercel-output/`
-- `tests/shots/` (raw QA captures), `tests/perf-*.json`, `tests/perf-results.json`, `coverage/`
-- Legacy local probes with machine-specific paths: `tests/smoke.mjs`, `tests/kill.mjs`, `tests/live-check.mjs`
-- `.env*`, `*.log`, temp/backup/editor files, caches
-
-> `dist/` is **not tracked**: it is fully reproducible from source (`npm run build`), rebuilt by Vercel (`npm run build:vercel`), and distributed as a verified asset on the GitHub Release. The curated `screenshots/` are tracked for the README; raw QA shots and test artifacts are not.
+| `565b87e8fd53699072ed2361573e6b2f06f6dcf68309936b58fe0614bc54a138` | Release v1.1.0 — first public release |
+| `8f95e477127d15054d4ce3ede723e6d7e696b828d021a8035a00ec65cfef93f7` | Stabilize CI on software-rendered Linux runners |
+| `b8b5e6895acb631a33367396d6ca7be2aeed01812e55c212b69c1955b4793cbd` | Harden test suites for slow software-rendered CI runners |
+| `2ecb741bc091ada223e6262c3b87745bd21cc0c0b8d627904c9af34453675e44` | Allow keyboard operation of settings controls |
+| `1d69d6039b57f197960e226e79684ebf8f79ebf253e930ced29766e5d7a9258e` | Wait for slow frames in note-prompt and leak checks |
+| `3e103c746659656e402a9d0f491c8d48375b780d657c4c4e03ce7a33ae6013e6` | Wait on real frames for prompts, movement, rooms and resizes in tests |
+| `93c066de788d4f56719c27e023c053c4aa15d28ab882bb150009a7b63291e975` | Harden remaining frame-dependent test waits for slow CI runners |
+| `6605bb654f0b4d49a622965861d81ba7d36b98f6476ff0f13a1b9e38f488ff81` | Fix duplicate frame-wait helper in wave11 suite |
+| `496de7c7711fadb4c2baf48c16f829ef82308d9402ba6f82f58f1fe6f891e2bf` | Wait for locker camera height in hide test |
 
 ---
 
@@ -64,7 +59,7 @@
 | --- | --- |
 | Credential/secret pattern scan (source, config, scripts, docs, CI, `.gitignore`) | **0 matches** — no API keys, tokens, passwords or private keys |
 | `.env*` / secret config files | None |
-| Git history scan | No prior commits exist; initial commit will be re-scanned with `git grep` before push |
+| Published Git history | Initial release commit and subsequent test/documentation commits re-scanned before push; no credential exposure found |
 | Dependencies | `three` 0.187.0 MIT; `esbuild` 0.28.2 MIT; `playwright`/`playwright-core` 1.66.1 Apache-2.0 — all compatible with MIT distribution |
 | Project licence | MIT (`LICENSE`), preserved |
 | External assets/fonts | None shipped (fully procedural art/audio; system fonts only rendered client-side for PNG share cards) |
@@ -74,59 +69,76 @@
 
 ---
 
-## 4. Verification results (final publication build, 2026-12-22)
+## 4. Final verification results (publication source, 2026-12-22)
 
 ```text
 npm test
   director-unit             38 passed   0 failed
   core                      40 passed   0 failed
-  settings-accessibility    44 passed   0 failed
+  settings-accessibility    47 passed   0 failed
   hide-lore                 49 passed   0 failed
   director-entity-audio     69 passed   0 failed
   performance               26 passed   0 failed
   wave11-release           116 passed   0 failed
   production                33 passed   0 failed
-  TOTAL 415 passed, 0 failed in 188.8s   (exit code 0)
+  TOTAL 418 passed, 0 failed in 205.0s   (exit code 0)
 ```
 
 - **Playwright Chromium:** 161.0.8219.4 headless, SwiftShader (software rasteriser).
-- **Production bundle:** `dist/bundle.js` — 721,313 bytes (704.4 KiB), SHA-256 `77de22aeb0ebd584d6d5206f67009d864a8cbb98dff176bc258d9d38c65f0148`.
-- **Static export:** `npm run build:vercel` → `vercel-output/` with 3 files, all validation checks passing.
-- **Release ZIP:** `dist/sublevel-b-1.1.0.zip` (deterministic STORED, 58 entries, ~1.6 MB), verified with `unzip -t` (no errors), forbidden-path scan (0 matches) and a clean-extraction smoke test (`server.mjs` served `/`, `index.html`, `dist/bundle.js` and `deploy-config.json` with 200; dev bundle/source/server/package returned 404; encoded traversal 400; served bundle hash matched `77de22…`). Exact byte size and SHA-256 are printed by `npm run package` and recorded in the release asset metadata / delivery report (a ZIP cannot contain its own hash).
+- **Production bundle:** `dist/bundle.js` — 721,345 bytes (704.4 KiB), SHA-256 `47a8d81c90db92df1377a37f5dae7528e8c2224d76c6eec77c54b199369fbd89`.
+- **Static export:** `npm run build:vercel` → `vercel-output/` with exactly 3 files and all validation checks passing.
+- **Live production verification:** **72 / 72 checks passed** against `https://sublevel-b.vercel.app` on 2026-12-22 (details: [`VERCEL_DEPLOYMENT_REPORT.md`](VERCEL_DEPLOYMENT_REPORT.md)).
 - **Visual QA (Wave 11 RC build):** 36/36 screenshots, 41/41 assertions, 0 console errors.
 - **Human validation:** playtest **PENDING — 0 participants**; headphone listening **NOT PERFORMED** (not claimed as done).
 - **Browser coverage:** Chrome 159 + Brave 159 (macOS, real GPU, Wave 11 probes), automated Chromium 161 headless; Safari/Firefox/Edge/Windows/Linux/mobile/touch untested.
 
----
-
-## 5. Planned publication actions (on approval)
-
-1. Confirm repository name: keep `SUBLEVEL-B` or rename existing empty repo to lowercase `sublevel-b` (owner choice).
-2. Add remote `origin` (HTTPS) and push `main` **without force**:
-   `git push -u origin main`
-3. Verify remote state: branch `main`, commit SHA matches local `HEAD`, repository public and rendered README/screenshots.
-4. Update repo metadata: description + topics listed in §1.
-5. Check for existing tags/releases (`git tag -l`, `gh release list`) — none expected.
-6. Create annotated tag `v1.1.0`, push tag, create GitHub Release:
-   - **Title:** `SUBLEVEL B v1.1.0 — First Public Release`
-   - **Body:** overview, feature list, verified tech stack, build/test evidence (415/415), known limitations, human-validation status (pending/not performed), browser coverage gaps, download/install instructions, controls, licence.
-   - **Asset:** verified `dist/sublevel-b-1.1.0.zip`.
-7. Verify release page shows the asset, title, notes and tag; record repo/release URLs and commit SHA in this report and README (README only after verified publication).
-8. Watch GitHub Actions CI on the pushed `main` commit; record actual result/status (never claim a passing CI run before it exists).
+The bundle hash differs from the earlier 2026-12-22 publication candidate (`77de22ae…`, 721,313 B)
+only through commit `2ecb741` (keyboard operation of settings controls). The later commits in §2
+change tests/harnesses only. Performance, visual-QA and real-browser measurements remain attributed
+to the 2026-12-21 RC bundle `bd64a5b1…`; see `WAVE_11_RELEASE_READINESS.md` §10.
 
 ---
 
-## 6. Post-publication record (to be filled after approval)
+## 5. CI history (`.github/workflows/ci.yml`)
 
-| Field | Value |
-| --- | --- |
-| Repository URL | _Pending approval (G1)_ |
-| Default branch | `main` (planned) |
-| Latest commit SHA | _Pending commit/push_ |
-| CI status | _Pending first workflow run_ |
-| Release URL | _Pending publication (G2)_ |
-| Release ZIP asset | _Pending publication — verified local ZIP ready_ |
-| Publication timestamp | _Pending_ |
+GitHub Actions runs on push/PR/dispatch with `ubuntu-latest`, Node 22, Playwright Chromium and system
+dependencies, then `npm run build`, the full 8-suite `npm test`, and `npm run build:vercel`. The
+workflow has `contents: read`, no secrets and **no deploy step**.
+
+| Run | Commit | Result | Duration | Notes |
+| --- | --- | --- | --- | --- |
+| `50979830544` | `565b87e8…` | failure | — | Initial Linux/SwiftShader timing failures |
+| `50981248315` | `8f95e477…` | failure | 7m0s | 324/415; software-renderer timing flakes |
+| `50983328497` | `b8b5e689…` | failure | 5m0s | 413/415; note-prompt and leak-baseline flakes |
+| `50983946066` | `2ecb741b…` | failure | 7m50s | 414/418; four additional slow-frame test waits |
+| `50986535234` | `3e103c74…` | **success** | 9m44s | **First green CI run** after frame-driven prompt/movement/room/resize waits |
+| `50986858099` | `93c066de…` | failure | 7m25s | Test-only duplicate `waitFrames` binding in `wave11-release`; fixed immediately |
+| `50993139778` | `6605bb65…` | **success** | 8m27s | Full 418-check gate passed on Linux after the duplicate-helper fix |
+| `50994069071` | `496de7c7…` | **success** | 10m14s | Locker-camera frame wait; full 418-check gate passed on Linux |
+
+The early failures were caused by fixed wall-clock waits in tests on Linux runners rendering through
+SwiftShader at roughly 1.7–5.2 fps. The fixes are test-only: prompts, player movement, room discovery,
+encounter latches, resize handling, audio-listener updates and restart leaks now wait for real
+simulation/animation frames or observable state instead of short fixed delays.
+
+---
+
+## 6. Tag and GitHub Release record
+
+Release publication uses an annotated tag and a GitHub Release attached to the final publication
+source. The deterministic public URLs are:
+
+- Release: `https://github.com/connectwithakshayrv/sublevel-b/releases/tag/v1.1.0`
+- ZIP asset: `https://github.com/connectwithakshayrv/sublevel-b/releases/download/v1.1.0/sublevel-b-1.1.0.zip`
+
+**Execution status:** the repository, production deployment and CI gate are verified. The annotated
+tag and GitHub Release are created immediately after this documentation commit from the same source
+tree; the exact release URL, tag SHA and downloaded-asset verification are appended here once the
+release operation has actually completed.
+
+Before creating anything, `git tag -l` and `gh release list` were checked; no existing `v1.1.0` tag or
+release was present. The release ZIP is rebuilt from the final source immediately before upload and is
+verified with `unzip -t`, a forbidden-path scan and a clean-extraction smoke test.
 
 ---
 
@@ -134,5 +146,5 @@ npm test
 
 - [`GITHUB_VERCEL_DEPLOYMENT_AUDIT.md`](GITHUB_VERCEL_DEPLOYMENT_AUDIT.md) — Phase 0 audit and decisions
 - [`PRODUCTION_HOSTING_GUIDE.md`](PRODUCTION_HOSTING_GUIDE.md) — repository, CI, Vercel, rollback and update procedures
-- [`VERCEL_DEPLOYMENT_REPORT.md`](VERCEL_DEPLOYMENT_REPORT.md) — Vercel export verification and deployment record (PENDING G3)
+- [`VERCEL_DEPLOYMENT_REPORT.md`](VERCEL_DEPLOYMENT_REPORT.md) — Vercel export verification and deployment record
 - [`WAVE_11_RELEASE_READINESS.md`](WAVE_11_RELEASE_READINESS.md) — release verification evidence

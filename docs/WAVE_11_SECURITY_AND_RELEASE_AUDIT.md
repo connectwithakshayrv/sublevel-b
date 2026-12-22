@@ -1,6 +1,6 @@
 # WAVE 11 — Security & Release Audit
 
-**Date:** 2026-12-21 (publication rebuild update 2026-12-22: final bundle 721,313 bytes, SHA-256 `77de22aeb0ebd584d6d5206f67009d864a8cbb98dff176bc258d9d38c65f0148`; production suite 33 checks; see `WAVE_11_RELEASE_READINESS.md` §10)
+**Date:** 2026-12-21 (publication rebuild update 2026-12-22: final bundle 721,345 bytes, SHA-256 `47a8d81c90db92df1377a37f5dae7528e8c2224d76c6eec77c54b199369fbd89`; production suite 33 checks; see `WAVE_11_RELEASE_READINESS.md` §10–§11)
 **Release candidate:** `sublevel-b@1.1.0`
 **Scope:** debug-interface exposure in production, client-side data/privacy, static server hardening, content security policy, dependency surface, and release packaging hygiene.
 
@@ -45,7 +45,7 @@ eval(: 0
 
 - External URL strings in `dist/bundle.js`: only `http://www.w3.org/1999/xhtml` (three.js internal namespace constant). No telemetry, CDN, font or analytics endpoints.
 - `index.html`: a single `<script type="module" src="./dist/bundle.js"></script>`, one inline `data:image/svg+xml` favicon; no inline scripts, no inline event handlers, no third-party `<link>`/`<img>`/`<script>`.
-- The production bundle is 721,313 bytes (704.4 KiB), SHA-256 `77de22aeb0ebd584d6d5206f67009d864a8cbb98dff176bc258d9d38c65f0148` (the 2026-12-21 RC build was 721,218 bytes / `bd64a5b1…`); the dev bundle is ≈1.48 MB with hooks and a source map and is **not** served by `server.mjs` nor included in the release zip.
+- The production bundle is 721,345 bytes (704.4 KiB), SHA-256 `47a8d81c90db92df1377a37f5dae7528e8c2224d76c6eec77c54b199369fbd89` (the 2026-12-22 publication candidate was 721,313 bytes / `77de22ae…`, and the 2026-12-21 RC build was 721,218 bytes / `bd64a5b1…`); the dev bundle is ≈1.48 MB with hooks and a source map and is **not** served by `server.mjs` nor included in the release zip.
 
 ### 1.4 Evidence — runtime verification (`tests/suites/production.mjs`, 32 checks in the RC; 33 checks in the final publication build)
 

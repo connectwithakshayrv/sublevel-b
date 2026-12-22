@@ -3,12 +3,15 @@
 **Date:** 2026-12-22
 **Release:** `sublevel-b@1.1.0`
 
-> ## STATUS: LOCAL EXPORT VERIFIED — PRODUCTION DEPLOYMENT PENDING OWNER APPROVAL (gate G3)
-> `npm run build:vercel` builds and validates the static export locally. **No Vercel project has been created, linked or deployed yet.** The live URL, deployment ID and post-deployment verification results below will be filled in only after explicit owner approval and actual verification of the live site.
+> ## STATUS: DEPLOYED AND LIVE-VERIFIED
+> Owner approval for gate G3 was granted. Vercel project **`sublevel-b`** is connected to
+> **`connectwithakshayrv/sublevel-b`**, deploys `main` to production, and serves
+> **https://sublevel-b.vercel.app**. The live HTTPS site passed the full post-deployment verification
+> checklist on 2026-12-22: **72 / 72 checks passed, 0 failed**.
 
 ---
 
-## 1. Account & plan (verified at audit)
+## 1. Account, plan & project (verified)
 
 | Item | Value |
 | --- | --- |
@@ -16,9 +19,14 @@
 | Authenticated user | `connectwithakshayrv` (`vercel whoami`) |
 | Team | `connectwithakshayrv-4088s-projects` |
 | Plan | **hobby** |
-| Existing projects / deployments | 0 / 0 |
+| Project name | **`sublevel-b`** |
+| Project ID | `prj_6HX6duIKDiDvC63ks0QYU1ZFxYlW` |
+| Git connection | `connectwithakshayrv/sublevel-b`; production branch `main` |
+| Local link | `.vercel/` (ignored by Git; no credentials committed) |
+| Environment variables / secrets | None |
 
-**Plan fit:** Hobby is restricted to personal, non-commercial use. Intended use is a **personal portfolio demo** for SUBLEVEL B — no ads, payments or commercial distribution. This fits Hobby. If the project becomes commercial, stop and move to an owner-approved paid plan or alternative host. No plan change or payment will be made without explicit permission.
+**Plan fit:** Hobby is restricted to personal, non-commercial use. This is a personal portfolio demo
+with no ads, payments or commercial distribution. No plan change or payment was made or is required.
 
 ---
 
@@ -26,31 +34,32 @@
 
 | Setting | Value |
 | --- | --- |
-| Git repository | `sublevel-b` (pending GitHub publication — G1) |
-| Production branch | `main` |
+| Framework Preset | **Other** — encoded as `"framework": null` in `vercel.json` |
 | Root Directory | `./` (repository root) |
-| Framework Preset | **Other** — encoded as `"framework": null` in `vercel.json` (Vercel's schema has no `"other"` enum value) |
 | Install Command | `npm ci` |
 | Build Command | `npm run build:vercel` (`npm run build && node scripts/build-vercel.mjs`) |
 | Output Directory | `vercel-output` (3 runtime files only) |
-| Deployment method | Preferred: Vercel GitHub integration. Fallback (only if approved): CLI `vercel link --yes` + `vercel deploy --prod`. |
-| Environment variables / secrets | None required |
+| Production Branch | `main` |
+| Deployment trigger | Push to `main` (Vercel Git integration); PRs create previews |
+| Deployment protection | Production URL is publicly reachable; no login challenge observed |
 
-`vercel.json` (committed at repository root) declares the same install/build/output settings, framework `null`, and security headers. `npm run build:vercel` fails if the wiring or required headers are missing.
+`vercel.json` (committed at repository root) declares the same settings and security headers.
+`npm run build:vercel` fails if the wiring, export manifest or required headers are invalid.
 
 ---
 
 ## 3. Static export (`scripts/build-vercel.mjs`)
 
-`npm run build:vercel` recreates `vercel-output/` from scratch with Node `fs`/`path` only (cross-platform, no macOS-only commands) and validates every file:
+The exported production manifest is stable across the test-only commits after `2ecb741`:
 
 | Export file | Size | SHA-256 |
 | --- | ---: | --- |
 | `index.html` | 24,162 B | `b258b37d286005b9eb38d8eaa615baacda6f02a6bcfa4c992478357944f39e3c` |
 | `deploy-config.json` | 22 B | `316b69e4a333480112b354661295c76e980e4413d84c2bf34c227746e9cb438c` |
-| `dist/bundle.js` | 721,313 B | `77de22aeb0ebd584d6d5206f67009d864a8cbb98dff176bc258d9d38c65f0148` |
+| `dist/bundle.js` | 721,345 B | `47a8d81c90db92df1377a37f5dae7528e8c2224d76c6eec77c54b199369fbd89` |
 
-Bundle size: 704.4 KiB minified. `deploy-config.json` exported content:
+Total export: **745,529 bytes** across exactly 3 files. Bundle size: 704.4 KiB minified.
+`deploy-config.json` content:
 
 ```json
 {
@@ -58,13 +67,16 @@ Bundle size: 704.4 KiB minified. `deploy-config.json` exported content:
 }
 ```
 
+The live files were fetched over HTTPS and their SHA-256 hashes matched this local export manifest.
+The bundle contains no debug/test hooks and no hardcoded localhost URL.
+
 ### Validations enforced by the export script (passing)
 
 - Required inputs exist and are non-empty; export path is restricted to `<repo>/vercel-output`.
 - Production bundle contains no debug/test hooks (`window.__game`, `__benchEmit`, `__DEV_HOOKS__`, `renderer`/`scene`/`camera` globals), no source-map reference.
 - `index.html` loads only `./dist/bundle.js` as a module script, contains no inline script, no unsafe local paths, and every local `src`/`href` reference resolves inside `vercel-output/`.
 - `deploy-config.json` is a JSON object with a string `publicUrl`; empty or a valid public `http(s)` URL; loopback/LAN/`.local` rejected; output normalised and round-trip checked.
-- `vercel.json` wiring verified (`framework: null`, `installCommand: npm ci`, `buildCommand: npm run build:vercel`, `outputDirectory: vercel-output`) and required headers present (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
+- `vercel.json` wiring verified (`framework: null`, `installCommand: npm ci`, `buildCommand: npm run build:vercel`, `outputDirectory: vercel-output`) and required headers present.
 - Output allowlist: only `index.html`, `deploy-config.json`, `dist/bundle.js` and any genuinely required `assets/` or `dist/assets/` files (currently none — the build is fully procedural). Any `src/`, `tests/`, `docs/`, `node_modules/`, `.git/`, `.vercel/`, `server.mjs`, manifests, env files, maps, archives, logs, symlinks, dotfiles or unsafe paths cause a hard failure.
 - No exported directory contains source, tests, docs, credentials or dev bundles; `vercel-output/` is gitignored.
 
@@ -78,67 +90,111 @@ Bundle size: 704.4 KiB minified. `deploy-config.json` exported content:
 - `Cross-Origin-Resource-Policy: same-origin`
 - `Cache-Control: no-cache`
 
-The CSP mirrors `server.mjs`; inline styles are required by the single-file UI, while scripts remain restricted to `'self'`. WebGL, Web Audio, canvas/blob share cards and data-URI favicon remain permitted.
+All headers were observed on the live HTTPS response. Vercel also returned
+`Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`.
 
 ---
 
-## 4. Runtime URL handling
+## 4. Production deployments
+
+| Field | Value |
+| --- | --- |
+| Production URL | **https://sublevel-b.vercel.app** |
+| Initial verified runtime deployment (`2ecb741`) | `dpl_FQyuHSKY6ZfTadmnpcamLQZiwcQu` — READY, aliased to production |
+| Latest production deployment (`6605bb6`, test-only) | `dpl_2KuDdsFgM1jmQHtnmg2Nv5cGWzVT` — READY, build duration 7s |
+| Runtime bundle served | `47a8d81c…` (721,345 B), unchanged by test-only commits |
+| Build output path | `vercel-output/` |
+| Failed-build behaviour | Vercel retains the previous production deployment; CI never deploys |
+
+The final source commits after `2ecb741` contain test/harness and documentation changes only. Their
+Vercel builds reproduce the same 3-file export and hashes; the live production alias continued to
+serve the verified bundle.
+
+---
+
+## 5. Runtime URL handling
 
 - `effectivePublicUrl(configured, origin)` in `src/share.js`, wired into `src/main.js` on `deploy-config.json` load:
   1. configured valid public URL → canonical base;
   2. otherwise the actual deployed origin, when it is a public http(s) origin;
   3. loopback/private/LAN/`.local`/non-http(s) → `''` (local dev remains functional and never advertises localhost).
-- On a Vercel deployment with `publicUrl: ""`, share text links and Daily Challenge links automatically use the live deployment origin. Challenge links preserve `seed`, `difficulty`, `nb` and `sr`.
-- Tests: 4 `effectivePublicUrl` / origin-challenge assertions in `wave11-release` (116 passed) and 1 production-bundle check that no hardcoded localhost URL exists (33 passed).
+- On this Vercel deployment with `publicUrl: ""`, share text links and Daily Challenge links use the live origin `https://sublevel-b.vercel.app`. This was verified on the live death report and copied clipboard text.
+- Challenge links preserve `seed`, `difficulty`, `nb` and `sr`; reopening the emitted link restored seed `424242`, Normal difficulty, No Batteries and Speedrun in a fresh live page.
 
 ---
 
-## 5. Pending actions after approval (G3)
+## 6. Live production verification (2026-12-22)
 
-1. Confirm Hobby plan use remains personal/non-commercial.
-2. Publish GitHub repository first (G1), then create/link Vercel project `sublevel-b` (GitHub integration preferred; or CLI link with owner approval).
-3. Apply settings from §2 (Production Branch `main`, Root `./`, Framework Other, `npm ci`, `npm run build:vercel`, `vercel-output`).
-4. Trigger production deployment from `main`; record deployment ID, build log result, and production URL.
-5. Run the full post-deployment live verification checklist (`PRODUCTION_HOSTING_GUIDE.md` §9) on the live HTTPS URL.
-6. Update README (live demo link), `GITHUB_PUBLISHING_REPORT.md` / this report with verified URLs and results, then make a follow-up commit.
+The complete checklist in `PRODUCTION_HOSTING_GUIDE.md` §9 was executed against the live HTTPS URL.
+The temporary browser script lives in gitignored `tests/shots/` and is not part of the shipped suite.
 
----
+### Result
 
-## 6. Post-deployment verification (Phase 9) — NOT YET RUN
-
-| Check | Status |
+| Phase | Result |
 | --- | --- |
-| HTTPS active, valid certificate | **Pending deployment** |
-| Homepage loads, title `SUBLEVEL B — horror` | **Pending deployment** |
-| No 404s for `index.html`, `dist/bundle.js`, `deploy-config.json` | **Pending deployment** |
-| Game starts (`ENTER THE DARK`), WebGL 2 context active, HUD shown | **Pending deployment** |
-| Flashlight toggles, mouse look works, movement/sprint work | **Pending deployment** |
-| Web Audio unlocks after user gesture without errors | **Pending deployment** |
-| Settings open/persist; reduced flashing/subtitles work | **Pending deployment** |
-| Battery drains; fuse pickup increments; breaker/power flow works | **Pending deployment** |
-| Creature freezes in beam, enrages after power; hiding/breath works | **Pending deployment** |
-| Pause/resume, restart/quit-to-title work | **Pending deployment** |
-| Sharing uses actual deployed HTTPS URL (not localhost) | **Pending deployment** |
-| Daily Challenge link retains seed/difficulty/modifiers and recreates run | **Pending deployment** |
-| No critical console/page errors | **Pending deployment** |
-| Desktop viewport (1440×900) + mobile viewport (390×844) UI check | **Pending deployment** |
-| Deployed response headers match §3 | **Pending deployment** |
-| Deployed `vercel-output` file check (3 files, prod bundle hash matches) | **Pending deployment** |
+| HTTP / TLS / headers / exposure | **Passed** — 19 checks |
+| Desktop browser gameplay (1440×900) | **Passed** — 22 checks |
+| Challenge link, navigation, fuse, creature, death and sharing | **Passed** — 25 checks |
+| Mobile viewport layout (390×844) | **Passed** — 6 checks |
+| **Total** | **72 passed, 0 failed** |
 
-**Mobile note:** a mobile-viewport UI/responsiveness check is required; mobile gameplay compatibility is **not** claimed unless separately verified.
+### HTTP / TLS / exposure
+
+- `GET /` → HTTP 200; homepage title `SUBLEVEL B — horror`; live `index.html` hash matched the local export.
+- TLS certificate authorized; negotiated protocol TLS 1.3 (`TLS_AES_128_GCM_SHA256`).
+- CSP and all configured security headers matched `vercel.json`; `Cache-Control: no-cache`; HSTS present.
+- `index.html` contained no inline script.
+- `GET /dist/bundle.js` → 200, `application/javascript; charset=utf-8`, 721,345 B, SHA-256 `47a8d81c…`; no debug hooks.
+- `GET /deploy-config.json` → 200, valid `{"publicUrl":""}` and matching hash.
+- 18 forbidden source/docs/dev/secret paths returned clean 404s.
+- `/index.html/` normalised to the unchanged 24,162 B homepage; traversal/null-byte probes were rejected; `POST /` returned 405.
+
+### Desktop browser (Chromium 161.0.8219.4, new headless, SwiftShader)
+
+- Title screen rendered with records/options; production page exposed no debug globals and loaded only the production bundle.
+- **ENTER THE DARK** started gameplay; HUD appeared.
+- Web Audio context was absent before the gesture and reached `running` after a real click (sample rate 48 kHz), with no console error.
+- WebGL 2 context was active, not lost, and remained alive after simulation frames (1440×900 drawing buffer).
+- Real pointer lock was requested and acquired; mouse movement changed camera yaw. The drag-look fallback was not needed in this run but remains covered by automated tests.
+- Flashlight battery drained during play; `F` turned the light off, drain stopped, and `F` again restored drain.
+- `P` froze the simulation; **KEEP GOING** resumed it; **RESTART RUN** reset position/yaw/battery/HUD; **QUIT TO TITLE** returned to title and retained records.
+- Settings controls updated live, persisted to `localStorage`, survived page reload, and Escape closed the panel. The publication bundle’s keyboard settings guard was exercised on the live site.
+- Desktop context finished with **zero console/page/network errors**.
+
+### Challenge, navigation, creature and sharing
+
+- Challenge URL `?challenge=1&seed=424242&difficulty=normal&nb=1&sr=1` set the expected title options and run configuration.
+- No-Batteries mode hid all 5 pickup batteries; the run started with normal battery and a dormant entity.
+- Real keyboard navigation reached and opened the lobby door `(4,6)`, crossed the main hallway, reached and opened Ward 3 door `(13,6)`, entered Ward 3 and reached fuse 1 with prompt `[E] TAKE FUSE`.
+- `E` picked up fuse 1; HUD changed to `FUSES 1 / 5`; the story message appeared and the entity woke.
+- Entity state progressed through active hunt states (`hunting` → `attacking`) and caught the stationary player; death screen appeared after the jumpscare.
+- Death report showed 1/5 fuses, time and challenge badges.
+- The death-screen challenge link used the real deployed URL and retained seed/difficulty/modifiers.
+- **COPY REPORT** and **SHARE RESULT** produced/copied a 403-character report containing the live play URL and seeded challenge link; no localhost URL appeared. Native share was available in the automated context and completed through the report path.
+- Reopening the challenge link restored the same seed/difficulty/modifiers in a fresh page.
+- Challenge context finished with **zero console/page/network errors**.
+
+### Mobile viewport (390×844 Chromium emulation)
+
+- Title screen rendered with no horizontal overflow; START and SETTINGS controls were inside the viewport.
+- Settings panel opened, fit the viewport width, and closed via tap.
+- Gameplay booted and HUD rendered without horizontal overflow; WebGL context remained alive.
+- Zero console/page errors on title/settings and during boot.
+- **This was a layout/UI check only. Mobile touch gameplay compatibility is not claimed.**
 
 ---
 
-## 7. Deployment record (to be filled after approval)
+## 7. Deployment record summary
 
 | Field | Value |
 | --- | --- |
-| Vercel project name | _Pending approval (G3)_ — planned `sublevel-b` |
-| Production URL | _Pending deployment and verification_ |
-| Deployment ID | _Pending_ |
-| Build output path | `vercel-output/` (validated locally: 3 files) |
-| Live verification summary | _Pending_ |
-| Rollback target/notes | See `PRODUCTION_HOSTING_GUIDE.md` §11 (`vercel rollback` / dashboard promote; Git revert) |
+| Vercel project name | `sublevel-b` |
+| Project ID | `prj_6HX6duIKDiDvC63ks0QYU1ZFxYlW` |
+| Production URL | https://sublevel-b.vercel.app |
+| Latest production deployment ID | `dpl_2KuDdsFgM1jmQHtnmg2Nv5cGWzVT` |
+| Build output path | `vercel-output/` |
+| Live verification | **72 / 72 passed, 0 failed** |
+| Rollback | See `PRODUCTION_HOSTING_GUIDE.md` §11 (`vercel promote` / dashboard promote; Git revert) |
 
 ---
 
