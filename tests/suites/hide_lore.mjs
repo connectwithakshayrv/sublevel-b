@@ -1,6 +1,6 @@
 // Waves 04, 05, 08: locker hiding, breath holding, creature hide search,
 // narrative notes, hidden echoes (sigils), doors and local persistence of lore.
-import { openApp, startPlaying, snap, simWait, settle, restartRun } from '../harness.mjs';
+import { openApp, startPlaying, snap, simWait, settle, restartRun, waitPrompt } from '../harness.mjs';
 
 export default async function run({ t, browser, url }) {
   const { context, page, errors } = await openApp(browser, url);
@@ -22,10 +22,10 @@ export default async function run({ t, browser, url }) {
 
   // ---------- hide in locker ----------
   await page.evaluate(() => { const g = window.__game; const s = g.hideSpots[0]; g.setPos(s.ax, s.az); g.look(s.baseYaw, 0); });
-  await settle(page, 300);
+  await waitPrompt(page, 'HIDE IN LOCKER');
   t.ok('locker prompt appears at locker front', (await page.locator('#prompt').innerText()).includes('HIDE IN LOCKER'));
   await page.keyboard.press('KeyE');
-  await settle(page, 300);
+  await page.waitForFunction(() => window.__game.snap().hidden === true, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const hid = await snap(page);
   const hidDom = await page.evaluate(() => ({
     overlay: document.getElementById('hideOverlay').classList.contains('active'),
@@ -153,18 +153,18 @@ export default async function run({ t, browser, url }) {
 
   // ---------- hidden echoes (sigils) ----------
   await page.evaluate(() => { const g = window.__game; const sp = g.sigilPos(1); g.setPos(sp.x, sp.z + 0.7); g.look(0, -0.6); });
-  await settle(page, 250);
+  await waitPrompt(page, 'SOMETHING IS CARVED');
   await page.keyboard.press('KeyF'); // light off
-  await settle(page, 300);
+  await waitPrompt(page, 'SOMETHING IS CARVED');
   t.ok('sigil prompt is hidden while flashlight is off', (await page.locator('#prompt').innerText()).includes('SOMETHING IS CARVED'));
   await page.keyboard.press('KeyE');
-  await settle(page, 300);
+  await page.waitForFunction(() => /Shine your light/.test(document.getElementById('message').textContent || ''), null, { timeout: 10000, polling: 60 }).catch(() => {});
   t.ok('sigil cannot be recovered without light', (await snap(page)).sigils === 0 && (await page.locator('#message').innerText()).includes('Shine your light'));
   await page.keyboard.press('KeyF'); // light on
-  await settle(page, 300);
+  await waitPrompt(page, 'RECOVER ECHO');
   t.ok('sigil prompt appears when lit', (await page.locator('#prompt').innerText()).includes('RECOVER ECHO'));
   await page.keyboard.press('KeyE');
-  await settle(page, 300);
+  await page.waitForFunction(() => window.__game.snap().reading === true, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const sig = await snap(page);
   t.ok('light recovers the echo', sig.reading === true && sig.sigils === 1);
   t.ok('echo panel shows its name and lore', (await page.locator('#noteTitle').innerText()).includes('ECHO') && (await page.locator('#noteBody').innerText()).length > 60);
@@ -195,15 +195,16 @@ export default async function run({ t, browser, url }) {
     return { before, blockedZ: blocked.z, dz: d.z };
   });
   t.ok('closed door blocks the player collider', doorInfo.blockedZ < doorInfo.dz, `z=${doorInfo.blockedZ} door.z=${doorInfo.dz}`);
-  await settle(page, 300);
+  await waitPrompt(page, 'OPEN DOOR');
   t.ok('door prompt shows OPEN DOOR', (await page.locator('#prompt').innerText()).includes('OPEN DOOR'));
   await page.keyboard.press('KeyE');
-  await settle(page, 250);
+  await page.waitForFunction(() => window.__game.world.doorAtCell(4, 6).open === true, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const opened = await page.evaluate(() => window.__game.world.doorAtCell(4, 6).open);
   t.ok('E opens the door', opened === true);
+  await waitPrompt(page, 'CLOSE DOOR');
   t.ok('open door prompt shows CLOSE DOOR', (await page.locator('#prompt').innerText()).includes('CLOSE DOOR'));
   await page.keyboard.press('KeyE');
-  await settle(page, 250);
+  await page.waitForFunction(() => /Stand clear/.test(document.getElementById('message').textContent || ''), null, { timeout: 10000, polling: 60 }).catch(() => {});
   t.ok('standing in the doorway blocks closing', (await page.evaluate(() => window.__game.world.doorAtCell(4, 6).open)) === true && (await page.locator('#message').innerText()).includes('Stand clear'));
   const pass = await page.evaluate(() => {
     const g = window.__game, d = g.world.doorAtCell(4, 6);
@@ -212,9 +213,9 @@ export default async function run({ t, browser, url }) {
     return res.z;
   });
   t.ok('open door lets the player pass', pass > doorInfo.dz + 0.3, `z=${pass}`);
-  await settle(page, 300);
+  await waitPrompt(page, 'CLOSE DOOR');
   await page.keyboard.press('KeyE');
-  await settle(page, 250);
+  await page.waitForFunction(() => window.__game.world.doorAtCell(4, 6).open === false, null, { timeout: 10000, polling: 60 }).catch(() => {});
   t.ok('door can be closed when standing clear', (await page.evaluate(() => window.__game.world.doorAtCell(4, 6).open)) === false);
 
   t.eq('no console/page errors during hiding & lore suite', errors.length, 0);

@@ -5,10 +5,13 @@ import { openApp, startPlaying, snap, simWait, settle, restartRun, finiteSnapsho
 export default async function run({ t, browser, url }) {
   const { context, page, errors } = await openApp(browser, url, { w: 800, h: 450, trackTimers: true });
   await startPlaying(page);
-  await settle(page, 250);
+  // Let the simulation run at least one tick at spawn so Reception is recorded
+  // before teleporting (slow software-GL CI frames can exceed the old 250 ms settle).
+  await page.waitForFunction(() => window.__game.director.roomsSeen.has('Reception'), null, { timeout: 20000, polling: 80 }).catch(() => {});
 
   // ---------- room tracking + intro banner ----------
   await page.evaluate(() => { const g = window.__game; g.setPos(40.5, 10.5); g.look(0, 0); });
+  await page.waitForFunction(() => window.__game.director.roomsSeen.has('Ward 3'), null, { timeout: 20000, polling: 80 }).catch(() => {});
   await simWait(page, 1.05);
   const ward = await page.evaluate(() => ({
     room: window.__game.director.room, banner: document.getElementById('roomBanner').className,

@@ -452,7 +452,13 @@ export default async function run({ t, browser, url }) {
   // resize
   for (const [vw, vh] of [[900, 600], [1440, 900], [1280, 720]]) {
     await page.setViewportSize({ width: vw, height: vh });
-    await settle(page, 220);
+    await page.waitForFunction(({ vw, vh }) => {
+      const g = window.__game, cv = window.renderer.domElement;
+      const pr = window.renderer.getPixelRatio();
+      return window.innerWidth === vw && window.innerHeight === vh &&
+        cv.width === Math.round(vw * pr) && cv.height === Math.round(vh * pr) &&
+        Math.abs(g.camera.aspect - vw / vh) < 0.01;
+    }, { vw, vh }, { timeout: 15000, polling: 60 }).catch(() => {});
     const r = await page.evaluate(() => {
       const g = window.__game;
       const pr = window.renderer.getPixelRatio();

@@ -134,6 +134,18 @@ export async function simWait(page, seconds, timeout = 45000) {
 
 export async function settle(page, ms = 250) { await page.waitForTimeout(ms); }
 
+// Wait until the HUD interaction prompt matches a string or RegExp. The prompt
+// is written by the simulation loop, so a fixed wall-clock delay is unreliable
+// on slow software-rendered CI runners where a single frame can take >300 ms.
+export async function waitPrompt(page, pattern, timeout = 15000) {
+  const src = pattern instanceof RegExp ? pattern.source : String(pattern).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const flags = pattern instanceof RegExp ? pattern.flags : '';
+  return page.waitForFunction(({ src, flags }) => {
+    const el = document.getElementById('prompt');
+    return !!el && new RegExp(src, flags).test(el.textContent || '');
+  }, { src, flags }, { timeout, polling: 60 }).then(() => true).catch(() => false);
+}
+
 // Trigger a fresh run through the debug hook and wait until the reset has landed.
 export async function restartRun(page) {
   await page.evaluate(() => window.__game.restart());

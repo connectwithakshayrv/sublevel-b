@@ -1,7 +1,7 @@
 // Core gameplay smoke suite (replaces the old recording-only smoke script).
 // Covers boot, movement, fuse pickup, entity freeze in the beam, death, retry
 // and the full win path including the delayed ending twist.
-import { openApp, startPlaying, snap, simWait, finiteSnapshot } from '../harness.mjs';
+import { openApp, startPlaying, snap, simWait, finiteSnapshot, waitPrompt } from '../harness.mjs';
 
 export default async function run({ t, browser, url }) {
   const { context, page, errors } = await openApp(browser, url, { w: 1280, h: 720 });
@@ -33,7 +33,7 @@ export default async function run({ t, browser, url }) {
 
   // ---- walking ----
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(1300);
+  await page.waitForFunction((pz0) => window.__game.snap().pz < pz0 - 0.3, s0.pz, { timeout: 20000, polling: 80 }).catch(() => {});
   await page.keyboard.up('KeyW');
   const walked = await snap(page);
   t.ok('W moves the player forward (north)', s0.pz - walked.pz > 0.3, `dz=${(s0.pz - walked.pz).toFixed(2)}`);
@@ -41,15 +41,15 @@ export default async function run({ t, browser, url }) {
 
   // ---- fuse 1 interaction ----
   await page.evaluate(() => { const g = window.__game; const p = g.fusePos(1); g.setPos(p.x, p.z + 1.45); g.look(0, -0.35); });
-  await page.waitForTimeout(350);
+  await waitPrompt(page, 'TAKE FUSE');
   t.ok('fuse prompt appears near fuse', (await page.locator('#prompt').innerText()).includes('TAKE FUSE'));
   await page.keyboard.press('KeyE');
-  await page.waitForTimeout(350);
+  await page.waitForFunction(() => window.__game.snap().fuses === 1, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const f1 = await snap(page);
   t.eq('E collects fuse 1', f1.fuses, 1);
   t.ok('first fuse wakes the entity', f1.entity.active && f1.entity.state !== 'dormant', `state=${f1.entity.state}`);
   t.eq('HUD fuse counter matches', await page.locator('#fuseCount').innerText(), 'FUSES 1 / 5');
-  const promptCleared = await page.waitForFunction(() => !document.getElementById('prompt').classList.contains('show'), null, { timeout: 4000 }).then(() => true).catch(() => false);
+  const promptCleared = await page.waitForFunction(() => !document.getElementById('prompt').classList.contains('show'), null, { timeout: 15000, polling: 80 }).then(() => true).catch(() => false);
   t.ok('collected fuse prompt is cleared', promptCleared);
 
   // ---- freeze in beam ----
@@ -59,7 +59,7 @@ export default async function run({ t, browser, url }) {
     g.entity.apparitionT = 0;
     g.entity.apparitionInView(19.5, 22.5, { x: 1, z: 0 }, 9);
   });
-  await page.waitForTimeout(250);
+  await simWait(page, 0.05);
   const eA = (await snap(page)).entity;
   await simWait(page, 0.9);
   const eB = (await snap(page)).entity;
@@ -84,7 +84,7 @@ export default async function run({ t, browser, url }) {
 
   // ---- death + retry ----
   await page.evaluate(() => window.__game.die());
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => document.getElementById('face').classList.contains('active'), null, { timeout: 8000, polling: 60 }).catch(() => {});
   t.ok('jumpscare face displayed on death', await page.evaluate(() => document.getElementById('face').classList.contains('active')));
   await page.waitForFunction(() => window.__game.state === 'dead', null, { timeout: 8000 });
   const dead = await snap(page);

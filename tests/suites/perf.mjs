@@ -181,7 +181,10 @@ export default async function run({ t, browser, url }) {
 
   // ---------- resize handling ----------
   await page.setViewportSize({ width: 1280, height: 720 });
-  await settle(page, 500);
+  await page.waitForFunction(() => {
+    const cv = window.renderer.domElement, pr = window.renderer.getPixelRatio();
+    return window.innerWidth === 1280 && cv.width === Math.round(1280 * pr) && cv.height === Math.round(720 * pr);
+  }, null, { timeout: 15000, polling: 60 }).catch(() => {});
   const resized = await readInfo(page);
   results.gameplay.resized1280 = { info: resized, fps: await measureFps(page, 1800) };
   t.ok('viewport resize updates the drawing buffer', resized.canvas.w === 1280 && resized.canvas.h === 720, JSON.stringify(resized.canvas));
