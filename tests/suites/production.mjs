@@ -113,6 +113,7 @@ export default async function run({ t, browser, url, port }) {
     const hud = document.getElementById('hud'), title = document.getElementById('screen-title');
     return hud && !hud.classList.contains('hidden') && title && title.classList.contains('hidden');
   }, null, { timeout: 10000 });
+  await page.waitForFunction(() => /^\d/.test(document.getElementById('batteryFill').style.width), null, { timeout: 30000 });
   await settle(page, 250);
   const play0 = await page.evaluate(() => ({
     fuseText: document.getElementById('fuseCount').textContent,
@@ -139,7 +140,7 @@ export default async function run({ t, browser, url, port }) {
     const meta = await p2.evaluate(() => ({ opts: document.getElementById('titleRunOpts').textContent, game: typeof window.__game }));
     t.ok('production challenge link updates the title screen without hooks', meta.game === 'undefined' && ['DAILY #123456', 'HARDCORE', 'NO BATTERIES', 'SPEEDRUN', 'CHALLENGE LINK'].every((x) => meta.opts.includes(x)), meta.opts);
     await startPlaying(p2, { useHooks: false });
-    await settle(p2, 300);
+    await p2.waitForFunction(() => /^\d/.test(document.getElementById('batteryFill').style.width), null, { timeout: 30000 });
     const fill = await p2.evaluate(() => document.getElementById('batteryFill').style.width);
     t.ok('production hardcore challenge link starts with reduced battery (62%)', parseFloat(fill) > 55 && parseFloat(fill) <= 63, fill);
     t.eq('no errors in production challenge context', e2.length, 0);

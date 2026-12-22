@@ -269,12 +269,12 @@ export default async function run({ t, browser, url }) {
   t.ok('unsupported share + blocked clipboard reveals the manual fallback', !unsupported.hidden && unsupported.value === unsupported.shareText, unsupported.status);
 
   // ---- downloadable PNG survival card ----
-  const dlPromise = page.waitForEvent('download', { timeout: 10000 });
+  const dlPromise = page.waitForEvent('download', { timeout: 60000 });
   await page.click('#btn-card-dead');
   const dl = await dlPromise;
   const dlPath = await dl.path();
   const png = pngSize(fs.readFileSync(dlPath));
-  await page.waitForFunction(() => /saved as PNG/i.test(document.getElementById('shareStatus-dead').textContent), null, { timeout: 4000 });
+  await page.waitForFunction(() => /saved as PNG/i.test(document.getElementById('shareStatus-dead').textContent), null, { timeout: 10000 });
   t.ok('SAVE CARD downloads a real PNG file', png.ok && /^sublevel-b-caught-.*\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   t.ok('PNG card dimensions are 1200×630', png.width === 1200 && png.height === 630, `${png.width}x${png.height}`);
   t.ok('PNG card is non-trivial in size', fs.statSync(dlPath).size > 30000, `${fs.statSync(dlPath).size} bytes`);
@@ -299,7 +299,7 @@ export default async function run({ t, browser, url }) {
     g.director.enabled = false;
     const b = g.world.interactables.batteries[1]; g.setPos(b.x, b.z); g.look(0, 0);
   });
-  await page.waitForFunction(() => window.__game.stats.batteries >= 1, null, { timeout: 4000 });
+  await page.waitForFunction(() => window.__game.stats.batteries >= 1, null, { timeout: 15000 });
   await page.evaluate(() => {
     const g = window.__game;
     for (let i = 1; i <= 5; i++) g.collectFuse(i);
@@ -308,8 +308,8 @@ export default async function run({ t, browser, url }) {
     g.entity.teleCooldown = 999; g.entity.lastTeleport = 9999;
     const e = g.world.interactables.exit; g.setPos(e.x, e.z + 1.2); g.look(0, 0.05);
   });
-  await page.waitForFunction(() => window.__game.state === 'win', null, { timeout: 8000 });
-  await page.waitForFunction(() => !document.getElementById('screen-win').classList.contains('hidden'), null, { timeout: 8000 });
+  await page.waitForFunction(() => window.__game.state === 'win', null, { timeout: 20000 });
+  await page.waitForFunction(() => !document.getElementById('screen-win').classList.contains('hidden'), null, { timeout: 20000 });
   t.ok('win notifies Director (death disable)', (await page.evaluate(() => window.__game.director.enabled)) === false);
   const win0 = await page.evaluate(() => {
     const g = window.__game, rep = g.report;

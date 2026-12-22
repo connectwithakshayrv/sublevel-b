@@ -79,7 +79,7 @@ export default async function run({ t, browser, url }) {
   await page.waitForFunction(() => {
     const g = window.__game; const e = g.entity;
     return g.state !== 'playing' || e.state === 'searching';
-  }, null, { timeout: 25000, polling: 80 });
+  }, null, { timeout: 120000, polling: 80 });
   const search = await snap(page);
   t.ok('creature reaches the locker and begins its hide search', search.entity.state === 'searching' && search.entity.hideTarget === true, JSON.stringify(search.entity));
   // hold breath for the whole 4.2 s rattle
@@ -87,7 +87,7 @@ export default async function run({ t, browser, url }) {
   await page.waitForFunction(() => {
     const g = window.__game; const e = g.entity;
     return g.state !== 'playing' || e.state !== 'searching';
-  }, null, { timeout: 30000, polling: 80 });
+  }, null, { timeout: 120000, polling: 80 });
   const survived = await snap(page);
   await page.keyboard.up('ControlLeft');
   t.ok('holding breath through the search keeps the player alive', survived.state === 'playing' && survived.entity.state === 'retreating', `state=${survived.state} entity=${survived.entity.state}`);
@@ -111,15 +111,15 @@ export default async function run({ t, browser, url }) {
   await page.waitForFunction(() => {
     const g = window.__game; const e = g.entity;
     return g.state !== 'playing' || e.state === 'attacking' || e.state === 'dead';
-  }, null, { timeout: 30000, polling: 80 });
+  }, null, { timeout: 120000, polling: 80 });
   // keep holding breath until the gasp triggers the attack
-  await page.waitForFunction(() => window.__game.state === 'dead' || window.__game.entity.hideFound, null, { timeout: 20000, polling: 80 });
+  await page.waitForFunction(() => window.__game.state === 'dead' || window.__game.entity.hideFound, null, { timeout: 60000, polling: 80 });
   await page.keyboard.up('ControlLeft');
   const foundSnap = await snap(page);
   t.ok('gasping reveals the player to the searching creature', foundSnap.entity.hideFound === true, JSON.stringify(foundSnap.entity));
-  await page.waitForFunction(() => window.__game.state === 'dead', null, { timeout: 15000, polling: 80 });
+  await page.waitForFunction(() => window.__game.state === 'dead', null, { timeout: 30000, polling: 80 });
   t.eq('creature attack after a gasp kills the player', (await snap(page)).state, 'dead');
-  await page.waitForFunction(() => !document.getElementById('screen-dead').classList.contains('hidden'), null, { timeout: 8000 });
+  await page.waitForFunction(() => !document.getElementById('screen-dead').classList.contains('hidden'), null, { timeout: 20000 });
   await page.click('#btn-title-dead');
   await page.waitForFunction(() => window.__game.state === 'title', null, { timeout: 8000 });
 
