@@ -26,6 +26,7 @@ export default async function run({ t, browser, url }) {
   t.ok('locker prompt appears at locker front', (await page.locator('#prompt').innerText()).includes('HIDE IN LOCKER'));
   await page.keyboard.press('KeyE');
   await page.waitForFunction(() => window.__game.snap().hidden === true, null, { timeout: 10000, polling: 60 }).catch(() => {});
+  await page.waitForFunction(() => Math.abs(window.__game.camera.position.y - 1.42) < 0.05, null, { timeout: 10000, polling: 60 }).catch(() => {});
   const hid = await snap(page);
   const hidDom = await page.evaluate(() => ({
     overlay: document.getElementById('hideOverlay').classList.contains('active'),
