@@ -510,6 +510,14 @@ export default async function run({ t, browser, url }) {
   }
 
   // repeated restarts: state clean, no resource leak, no audio voice pile-up
+  // Let the restored context render a few frames so renderer.info.memory has
+  // uploaded the initial scene resources before taking the baseline.
+  const waitFrames = () => page.evaluate(() => new Promise((resolve) => {
+    let n = 0;
+    const tick = () => (++n >= 3 ? resolve() : requestAnimationFrame(tick));
+    requestAnimationFrame(tick);
+  }));
+  await waitFrames();
   const beforeRestarts = await page.evaluate(() => ({ geo: window.renderer.info.memory.geometries, tex: window.renderer.info.memory.textures }));
   let restartsOk = 0;
   for (let i = 0; i < 4; i++) {
@@ -530,6 +538,7 @@ export default async function run({ t, browser, url }) {
     });
     if (s.state === 'playing' && clean.fuses === 0 && clean.power === false && clean.stats.fuses === 0 && clean.stats.encounters === 0 && clean.report === null && clean.fx <= 60 && clean.voices <= 34 && clean.deadHidden) restartsOk++;
   }
+  await waitFrames();
   const afterRestarts = await page.evaluate(() => ({ geo: window.renderer.info.memory.geometries, tex: window.renderer.info.memory.textures }));
   t.eq('four consecutive restart runs all reset cleanly (fuses/stats/report/audio)', restartsOk, 4);
   t.ok('repeated restarts do not leak geometries or textures', Math.abs(afterRestarts.geo - beforeRestarts.geo) <= 4 && Math.abs(afterRestarts.tex - beforeRestarts.tex) <= 4, JSON.stringify({ before: beforeRestarts, after: afterRestarts }));

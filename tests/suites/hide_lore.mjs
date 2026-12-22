@@ -127,7 +127,7 @@ export default async function run({ t, browser, url }) {
   await startPlaying(page);
   await settle(page, 250);
   await page.evaluate(() => { const g = window.__game; const n = g.notePos(1); g.setPos(n.x, n.z + 0.8); g.look(0, -0.55); });
-  await settle(page, 300);
+  await page.waitForFunction(() => /READ NOTE/.test(document.getElementById('prompt').textContent || ''), null, { timeout: 15000, polling: 60 }).catch(() => {});
   t.ok('note prompt appears near note 1', (await page.locator('#prompt').innerText()).includes('READ NOTE'));
   await page.keyboard.press('KeyE');
   await settle(page, 300);
